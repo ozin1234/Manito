@@ -6,6 +6,7 @@ import { validPoint } from "./geo.mjs";
 import { createReport, parsePhoto, receiptDigest } from "./reports.mjs";
 import { retrieveKnowledge, retrievePhotoTaxonomy, retrieveRegulatoryGuidance, retrieveRegulatoryContext } from "./rag.mjs";
 import { generateGeminiJson } from "./gemini.mjs";
+import { classifyPhoto, classifierHint, photoClassifierConfig } from "./photo-classifier.mjs";
 
 export const DEFAULT_UWAT_MODEL = "gemini-3.5-flash-lite";
 import { REPORT_TOPICS, validateTopic } from "./topics.mjs";
@@ -67,7 +68,8 @@ function configured(config) {
   return Boolean(config.geminiApiKey);
 }
 export function assistantStatus(config) {
-  return { version: "1", configured: configured(config), provider: "gemini", model: config.uwatModel || DEFAULT_UWAT_MODEL, retrieval: "local_bm25", officialSubmissionConnected: false, adminSubmissionConnected: true, submissionMode: "direct_admin", analysisMode: "photo_only", audio: "notification_only" };
+  const { mode, configured: mlConfigured } = photoClassifierConfig(config);
+  return { version: "1", configured: configured(config), provider: "gemini", model: config.uwatModel || DEFAULT_UWAT_MODEL, retrieval: "local_bm25", officialSubmissionConnected: false, adminSubmissionConnected: true, submissionMode: "direct_admin", analysisMode: "photo_only", audio: "notification_only", photoClassifier: { mode, configured: mlConfigured } };
 }
 function directory(config) {
   if (!config.reportsDir) failure("ASSISTANT_STORE_UNAVAILABLE", "대화 저장 공간이 설정되지 않았습니다.", 503);
@@ -136,7 +138,10 @@ function validateAnalysis(value, sources, regulatoryContext = []) {
 }
 async function infer(session, message, sources, regulatoryContext, config) {
   const model = config.uwatModel || DEFAULT_UWAT_MODEL;
+  session.photoClassifier = await classifyPhoto(session.photoDataUrl, config);
   const context = { analysisMode: "photo_only", selectedTopic: { id: session.topic, ...REPORT_TOPICS[session.topic] }, hasLocation: Boolean(session.location), previousDraft: session.analysis ?? null, selectedAnswers: session.answers ?? [], references: sources.map(({ score, ...source }) => source), regulatoryContext };
+  const hint = classifierHint(session.photoClassifier);
+  if (hint) context.photoClassifier = hint;
   const parts = [{ text: JSON.stringify({ context, userMessage: message }) }];
   if (session.photoDataUrl) {
     const match = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(session.photoDataUrl);
@@ -147,7 +152,8 @@ async function infer(session, message, sources, regulatoryContext, config) {
   let correction = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const analysis = await generateGeminiJson({ key: config.geminiApiKey, model, systemInstruction: instructions + correction, contents, schema, timeoutMs: config.uwatTimeoutMs ?? 45_000, totalTimeoutMs: deadline - Date.now() });
+      const mlInstruction = hint ? "\ncontext.photoClassifier는 별도 학습 모델의 보조 점수다. 정답·사진 관찰·안전 확률·법적 판단이 아니다. 원본 사진과 사용자 선택을 우선하고 점수만으로 ready=true나 문제 없음을 확정하지 않는다. 사진과 분류 후보가 충돌하면 짧은 객관식 질문으로 확인한다." : "";
+      const analysis = await generateGeminiJson({ key: config.geminiApiKey, model, systemInstruction: instructions + mlInstruction + correction, contents, schema, timeoutMs: config.uwatTimeoutMs ?? 45_000, totalTimeoutMs: deadline - Date.now() });
       return validateAnalysis(analysis, sources, regulatoryContext);
     } catch (error) {
       if (!["AI_RESPONSE_INVALID", "AI_GROUNDING_INVALID", "AI_INCOMPLETE"].includes(error.code)) throw error;

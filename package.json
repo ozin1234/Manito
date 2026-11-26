@@ -9,8 +9,14 @@
     "setup": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/web.mjs build",
-    "test": "node --test services/api/test/api.test.mjs services/api/test/reports.test.mjs services/api/test/assistant.test.mjs services/api/test/assistant-conflicts.test.mjs services/api/test/admin.test.mjs services/api/test/law-api.test.mjs apps/web/tests/alert-sound.test.mjs apps/web/tests/report-topics.test.mjs apps/web/tests/public-complaints.test.mjs services/api/test/cloud.test.mjs apps/web/tests/complaint-map.test.mjs apps/web/tests/my-reports.test.mjs services/api/test/direct-submission.test.mjs",
+    "test": "node --test services/api/test/api.test.mjs services/api/test/reports.test.mjs services/api/test/assistant.test.mjs services/api/test/assistant-conflicts.test.mjs services/api/test/admin.test.mjs services/api/test/law-api.test.mjs apps/web/tests/alert-sound.test.mjs apps/web/tests/report-topics.test.mjs apps/web/tests/public-complaints.test.mjs services/api/test/cloud.test.mjs apps/web/tests/complaint-map.test.mjs apps/web/tests/my-reports.test.mjs services/api/test/direct-submission.test.mjs services/api/test/photo-classifier.test.mjs",
     "check": "python scripts/check_repository.py",
-    "build:cloud": "node scripts/build-cloud.mjs"
+    "build:cloud": "node scripts/build-cloud.mjs",
+    "ml": "node scripts/photo-ml.mjs",
+    "test:ml": "node scripts/test-photo-ml.mjs",
+    "ml:bootstrap": "node scripts/bootstrap-photo-ml.mjs",
+    "ml:serve": "node scripts/photo-ml.mjs serve .local/photo-ml/models/public-road-v2",
+    "ml:dev": "node scripts/dev-photo-ml.mjs",
+    "ml:init": "node scripts/init-photo-ml.mjs"
   }
 }

@@ -38,6 +38,8 @@ coverage/
 data/raw/
 data/private/
 models/checkpoints/
+services/photo-ml/artifacts/
+services/photo-ml/data/
 services/api/data/
 outputs/
 *.sqlite

@@ -32,6 +32,22 @@ jobs:
           node-version: "24"
       - run: node --run test
 
+  photo-ml-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install photo ML test dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r services/photo-ml/requirements-test.txt
+      - name: Test data separation, trained head and inference contract
+        env:
+          PYTHONPATH: services/photo-ml
+        run: .venv/bin/python -m unittest discover -s services/photo-ml/tests -v
+
   web-build:
     runs-on: ubuntu-latest
     timeout-minutes: 12
