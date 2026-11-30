@@ -16,6 +16,7 @@ const config = {
   adminUsername: process.env.KROAD_ADMIN_USERNAME,
   adminPasswordHash: process.env.KROAD_ADMIN_PASSWORD_HASH,
   adminSessionSecret: process.env.KROAD_ADMIN_SESSION_SECRET,
+  testKey: process.env.KROAD_TEST_KEY,
 };
 if (!config.key || config.key.length < 32) throw new Error("KROAD_API_KEY must contain at least 32 characters");
 const port = Number(process.env.PORT ?? "8788");

@@ -13,7 +13,7 @@ function fixture() {
     async batch(statements) { sql.exec("BEGIN"); try { const rows=[]; for (const statement of statements) rows.push(await statement.run()); sql.exec("COMMIT"); return rows; } catch(error) { sql.exec("ROLLBACK");throw error; } },
   };
   const objects = new Map();
-  const bucket = { async head(key) { return objects.has(key) ? {} : null; }, async put(key,data) { objects.set(key,Buffer.from(data)); }, async get(key) { const data=objects.get(key); return data ? { async text(){return data.toString();}, async arrayBuffer(){return data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);} } : null; } };
+  const bucket = { async delete(key) { objects.delete(key); }, async head(key) { return objects.has(key) ? {} : null; }, async put(key,data) { objects.set(key,Buffer.from(data)); }, async get(key) { const data=objects.get(key); return data ? { async text(){return data.toString();}, async arrayBuffer(){return data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);} } : null; } };
   const env = { DB: db, BUCKET: bucket, KROAD_API_KEY: "c".repeat(64), GEMINI_API_KEY: "test-only-provider-key", KROAD_PUBLIC_ORIGIN: "https://kroad.test", KROAD_ADMIN_USERNAME: "test-admin", KROAD_ADMIN_PASSWORD_HASH: hashAdminPassword("test-password-long-enough"), KROAD_ADMIN_SESSION_SECRET: "s".repeat(64) };
   const request = (path, method="GET", body, headers={}) => hostedRequest(new Request("https://kroad.test/v1"+path,{method,headers:{"Content-Type":"application/json",...(method==="GET"?{}:{Origin:"https://kroad.test"}),...headers},...(body?{body:JSON.stringify(body)}:{})}),env);
   return {sql,db,bucket,env,request};
@@ -38,7 +38,18 @@ test("hosted direct admin intake and private receipt reads work through D1/R2 wi
     assert.equal(f.sql.prepare("SELECT owner FROM kroad_leases WHERE name='writer'").get().owner,"another-writer");
     f.sql.exec("DELETE FROM kroad_leases");
     const login=await (await f.request("/admin/login","POST",{username:"test-admin",password:"test-password-long-enough"})).json();
-    assert.equal((await f.request("/admin/cases/"+result.report.id+"/photo","GET",undefined,{"X-KROAD-Admin-Session":login.token})).status,200);
+    const admin = { "X-KROAD-Admin-Session": login.token };
+    assert.equal((await f.request("/admin/cases/"+result.report.id+"/photo","GET",undefined,admin)).status,200);
+
+    f.env.KROAD_TEST_KEY = "device-test-key-0123456789";
+    const testId = "87654321-4321-4321-8321-123456789abc";
+    const trial = await f.request("/assistant/chat", "POST", { requestId: testId, requestToken: "t".repeat(43), topic: "road", photoDataUrl: image, allowAiProcessing: true, submitToAdmin: true, allowAdminSubmission: true }, { "X-KROAD-Test-Key": f.env.KROAD_TEST_KEY });
+    assert.equal((await trial.json()).report.test, true);
+    const photos = [`files/kroad/${testId}.png`, `files/kroad/_assistant/${testId}.photo`];
+    for (const photo of photos) assert.ok(await f.bucket.head(photo));
+    assert.deepEqual(await (await f.request("/admin/test-reports/purge", "POST", {}, admin)).json(), { deleted: 1 });
+    for (const photo of photos) assert.equal(await f.bucket.head(photo), null);
+    assert.equal((await f.request("/admin/cases/"+result.report.id+"/photo","GET",undefined,admin)).status,200);
   } finally {globalThis.fetch=original; f.sql.close();}
 });
 test("hosted photo analysis, confirmation, durable photo and admin progress reuse the same API",async()=>{

@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rename, writeFile } from "./storage.mjs";
+import { mkdir, readFile, readdir, rename, unlink, writeFile } from "./storage.mjs";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { ApiError } from "./errors.mjs";
@@ -17,7 +17,7 @@ async function stored(config, id) {
   catch (error) { if (error.code === "ENOENT") return null; throw error; }
 }
 async function sources(config) {
-  const community = (await listReports(config, 1000, { includePrivate: true })).map((report) => ({ id: report.id, topic: report.topic ?? "road", title: report.title, summary: report.summary, description: report.description, issueType: report.issueType, category: report.category, submission: report.submission, visibility: report.visibility, assistant: report.assistant, receivedAt: report.receivedAt, locationStatus: report.locationStatus, postedAt: report.createdAt, region: Number.isFinite(report.lat) && Number.isFinite(report.lng) ? "현장 위치 제공" : "위치 확인 필요", origin: "community", sourceName: report.submission ? "K-ROAD · 사진 AI 제보" : "K-ROAD · 이전 공개 기록", sourceUrl: null, sourceStatus: report.submission ? "관리자 접수함 접수" : "이전 공개 기록", ...(Number.isFinite(report.lat) && Number.isFinite(report.lng) ? { location: { lat: report.lat, lng: report.lng } } : {}), photoUrl: report.visibility === "private" && report.photoAttached ? `/api/admin/cases/${report.id}/photo` : report.photoUrl ?? null }));
+  const community = (await listReports(config, 1000, { includePrivate: true })).map((report) => ({ id: report.id, topic: report.topic ?? "road", title: report.title, summary: report.summary, description: report.description, issueType: report.issueType, category: report.category, submission: report.submission, visibility: report.visibility, ...(report.test ? { test: true } : {}), ...(report.reporterCorrection ? { reporterCorrection: report.reporterCorrection } : {}), assistant: report.assistant, receivedAt: report.receivedAt, locationStatus: report.locationStatus, postedAt: report.createdAt, region: Number.isFinite(report.lat) && Number.isFinite(report.lng) ? "현장 위치 제공" : "위치 확인 필요", origin: "community", sourceName: report.submission ? "K-ROAD · 사진 AI 제보" : "K-ROAD · 이전 공개 기록", sourceUrl: null, sourceStatus: report.submission ? "관리자 접수함 접수" : "이전 공개 기록", ...(Number.isFinite(report.lat) && Number.isFinite(report.lng) ? { location: { lat: report.lat, lng: report.lng } } : {}), photoUrl: report.visibility === "private" && report.photoAttached ? `/api/admin/cases/${report.id}/photo` : report.photoUrl ?? null }));
   return [...feed.records.map((row) => ({ ...row, origin: "public_board" })), ...community];
 }
 function join(source, record) {
@@ -28,10 +28,13 @@ export async function listCases(config, url) {
   if (topic) validateTopic(topic);
   if (status && !caseStatuses.includes(status)) fail("INVALID_STATUS", "처리 상태를 확인해 주세요.");
   if (query.length > 100) fail("INVALID_QUERY", "검색어는 100자 이내로 입력해 주세요.");
-  const all = await sources(config);
+  const test = url.searchParams.get("test") ?? "exclude";
+  if (!["exclude", "include", "only"].includes(test)) fail("INVALID_TEST_FILTER", "테스트 제보 표시 방식을 확인해 주세요.");
+  const every = await sources(config), testCount = every.filter((row) => row.test).length;
+  const all = every.filter((row) => (test === "include") || (test === "only") === Boolean(row.test));
   const rows = await Promise.all(all.map(async (source) => join(source, await stored(config, source.id))));
   const cases = rows.filter((row) => (!topic || row.topic === topic) && (!status || row.management.status === status) && (!query || `${row.title} ${row.region} ${row.management.department}`.toLowerCase().includes(query.toLowerCase())));
-  return { cases, total: rows.length, matched: cases.length, counts: Object.fromEntries(caseStatuses.map((state) => [state, rows.filter((row) => row.management.status === state).length])), officialSubmissionConnected: false, collectedAt: feed.collectedAt };
+  return { cases, total: rows.length, matched: cases.length, counts: Object.fromEntries(caseStatuses.map((state) => [state, rows.filter((row) => row.management.status === state).length])), testCount, officialSubmissionConnected: false, collectedAt: feed.collectedAt };
 }
 export async function getCase(config, id) {
   if (!validId(id)) fail("INVALID_CASE", "관리 번호를 확인해 주세요.");
@@ -86,4 +89,19 @@ export async function reporterProgress(config, report) {
   const status = record?.status ?? "unassigned";
   const messages = { unassigned: "관리자 접수함에 접수됐습니다. 담당자 확인을 기다리고 있어요.", reviewing: "관리자가 사진과 제보 내용을 검토하고 있어요.", assigned: "담당 부서가 배정됐습니다.", in_progress: "담당 부서에서 처리 중입니다.", resolved: "관리자가 조치 완료를 기록했습니다.", closed: "관리자가 처리를 종료했습니다. 해결 여부는 안내 내용을 확인해 주세요." };
   return { caseId: report.id, status, department: record?.department ?? "", message: record?.publicUpdate?.status === status ? record.publicUpdate.message : messages[status], updatedAt: record?.updatedAt ?? report.receivedAt ?? report.createdAt };
+}
+// Delete every test submission (report, photo, management record, Uwat session). Real reports are never touched.
+export async function purgeTestReports(config) {
+  const tests = (await sources(config)).filter((row) => row.test && row.origin === "community");
+  const gone = async (file) => { try { await unlink(file); } catch (error) { if (error.code !== "ENOENT") throw error; } };
+  for (const row of tests) {
+    const report = JSON.parse(await readFile(path.join(config.reportsDir, `${row.id}.json`), "utf8"));
+    if (report.test !== true) continue;
+    if (report.photoExtension) await gone(path.join(config.reportsDir, `${row.id}.${report.photoExtension}`));
+    await gone(path.join(folder(config), `${row.id}.json`));
+    await gone(path.join(config.reportsDir, "_assistant", `${row.id}.json`));
+    await gone(path.join(config.reportsDir, "_assistant", `${row.id}.photo`));
+    await gone(path.join(config.reportsDir, `${row.id}.json`));
+  }
+  return { deleted: tests.length };
 }
