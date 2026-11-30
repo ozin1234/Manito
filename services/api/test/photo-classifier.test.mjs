@@ -1,14 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, mkdir, writeFile } from "node:fs/promises";
+import { parseEnv } from "node:util";
 import path from "node:path";
 import os from "node:os";
 import { classifyPhoto, classifierHint, photoClassifierConfig } from "../src/photo-classifier.mjs";
 import { handle } from "../src/api.mjs";
+import { initializePhotoMl } from "../../../scripts/init-photo-ml.mjs";
+import { loadPhotoMlEnvironment } from "../../../scripts/photo-ml-env.mjs";
 
 const photo = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3ioAAAAASUVORK5CYII=";
 const config = { photoMlMode: "shadow", photoMlUrl: "http://127.0.0.1:8791", photoMlToken: "unit-test-ml-token-with-at-least32chars" };
 const prediction = (changes = {}) => ({ protocol: "kroad-photo-classifier/v1", modelId: "a".repeat(64), datasetKind: "field", assistEligible: true, abstained: false, candidates: [{ issueType: "pothole", score: 0.95 }, { issueType: "none", score: 0.05 }], ...changes });
+
+test("choosing an expanded model preserves provider settings, authentication and the existing mode", async () => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), "kroad-model-env-"));
+  try {
+    const provider = "GEMINI_API_KEY=unit-test-provider-setting\nUWAT_MODEL=existing-model\n";
+    await writeFile(path.join(folder, ".env"), provider);
+    initializePhotoMl(folder);
+    const before = parseEnv(await readFile(path.join(folder, ".env.photo-ml"), "utf8"));
+    await mkdir(path.join(folder, "models", "expanded category"), { recursive: true });
+    await writeFile(path.join(folder, "models", "expanded category", "model.json"), "{}");
+    initializePhotoMl(folder, { modelDir: "models/expanded category" });
+    const after = parseEnv(await readFile(path.join(folder, ".env.photo-ml"), "utf8"));
+    assert.equal(after.KROAD_PHOTO_ML_MODEL_DIR, "models/expanded category");
+    for (const key of Object.keys(before)) assert.equal(after[key], before[key]);
+    assert.equal(await readFile(path.join(folder, ".env"), "utf8"), provider);
+    await writeFile(path.join(folder, ".env"), provider + "KROAD_PHOTO_ML_MODE=\nKROAD_PHOTO_ML_TOKEN=\nKROAD_PHOTO_ML_URL=\n");
+    const resolved = loadPhotoMlEnvironment(folder, { env: {}, includeGeneral: true });
+    assert.equal(resolved.GEMINI_API_KEY, "unit-test-provider-setting");
+    assert.equal(resolved.UWAT_MODEL, "existing-model");
+    assert.equal(resolved.KROAD_PHOTO_ML_MODE, "shadow");
+    assert.equal(resolved.KROAD_PHOTO_ML_TOKEN, before.KROAD_PHOTO_ML_TOKEN);
+    const explicit = loadPhotoMlEnvironment(folder, { env: { KROAD_PHOTO_ML_MODE: "off" }, includeGeneral: true });
+    assert.equal(explicit.KROAD_PHOTO_ML_MODE, "off");
+  } finally {
+    if (folder.startsWith(os.tmpdir() + path.sep)) await rm(folder, { recursive: true, force: true });
+  }
+});
 async function stub(run, fake) {
   const original = globalThis.fetch;
   globalThis.fetch = fake;
@@ -36,13 +66,53 @@ test("shadow records a real model response without placing it in the Gemini prom
   return Response.json(prediction());
 }));
 
-test("assist accepts only an evaluated field model and a non-abstained prediction", async () => {
+test("generic public models stay blocked and evaluated field predictions retain their existing behavior", async () => {
   for (const [changes, expected] of [[{}, true], [{ datasetKind: "synthetic" }, false], [{ datasetKind: "public_pilot" }, false], [{ assistEligible: false }, false], [{ abstained: true }, false], [{ candidates: [{ issueType: "unknown", score: 0.9 }, { issueType: "pothole", score: 0.1 }] }, false]]) {
     await stub(async () => {
       const result = await classifyPhoto(photo, { ...config, photoMlMode: "assist" });
       assert.equal(result.usedInPrompt, expected);
       assert.equal(Boolean(classifierHint(result)), expected);
     }, async () => Response.json(prediction(changes)));
+  }
+});
+
+test("a public model may provide positive pothole evidence only after sealed country holdouts", async () => {
+  const publicEvidence = { datasetKind: "public_pilot", advisoryScope: "pothole_evidence_only", evaluationStage: "country_holdout_passed",
+    candidates: [{ issueType: "pothole", score: 0.7 }, { issueType: "not_pothole", score: 0.3 }], regions: [{ x: 0.1, y: 0.5, width: 0.3, height: 0.4 }] };
+  for (const [changes, expected] of [[{}, true], [{ evaluationStage: "pending" }, false], [{ evaluationStage: "country_holdout_failed" }, false], [{ assistEligible: false }, false], [{ abstained: true }, false],
+    [{ candidates: [{ issueType: "not_pothole", score: 0.7 }, { issueType: "pothole", score: 0.3 }] }, false]]) {
+    await stub(async () => {
+      const result = await classifyPhoto(photo, { ...config, photoMlMode: "assist" });
+      assert.equal(result.usedInPrompt, expected);
+      if (expected) assert.equal(classifierHint(result).regionMeaning, "search_windows_not_object_boundaries");
+    }, async () => Response.json(prediction({ ...publicEvidence, ...changes })));
+  }
+});
+
+test("unbounded image regions and unregistered evidence scopes are rejected", async () => {
+  for (const fields of [{ advisoryScope: "make_report_automatically" },
+    { advisoryScope: "pothole_evidence_only", regions: [{ x: 0.9, y: 0.5, width: 0.5, height: 0.4 }] },
+    { advisoryScope: "pothole_evidence_only", regions: [{ x: "0.1", y: 0.5, width: 0.2, height: 0.4 }] }]) {
+    await stub(async () => assert.equal((await classifyPhoto(photo, config)).status, "unavailable"), async () => Response.json(prediction(fields)));
+  }
+});
+
+test("three-category pilot evidence is retained without replacing Gemini or becoming a safety clearance", async () => {
+  const evidence = [{ issueType: "trash_scattered", score: 0.9, threshold: 0.7, predicted: true, heldOutCriteriaPassed: true },
+    { issueType: "flooding", score: 0.8, threshold: 0.7, predicted: true, heldOutCriteriaPassed: false }];
+  const fields = { datasetKind: "public_pilot", assistEligible: false, advisoryScope: "civic_evidence_only", evaluationStage: "public_pilot_only", evidence };
+  await stub(async () => {
+    const result = await classifyPhoto(photo, { ...config, photoMlMode: "assist" });
+    assert.equal(result.status, "predicted");
+    assert.deepEqual(result.evidence, evidence);
+    assert.equal(result.usedInPrompt, false);
+    assert.equal(classifierHint(result), null);
+  }, async () => Response.json(prediction(fields)));
+  for (const change of [{ assistEligible: true }, { evidence: [...evidence, evidence[0]] },
+    { evidence: [evidence[0], { ...evidence[1], predicted: false }] },
+    { evidence: [evidence[0], { ...evidence[1], score: 5 }] }]) {
+    await stub(async () => assert.equal((await classifyPhoto(photo, config)).status, "unavailable"),
+      async () => Response.json(prediction({ ...fields, ...change })));
   }
 });
 

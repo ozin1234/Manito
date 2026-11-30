@@ -152,7 +152,7 @@ async function infer(session, message, sources, regulatoryContext, config) {
   let correction = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const mlInstruction = hint ? "\ncontext.photoClassifier는 별도 학습 모델의 보조 점수다. 정답·사진 관찰·안전 확률·법적 판단이 아니다. 원본 사진과 사용자 선택을 우선하고 점수만으로 ready=true나 문제 없음을 확정하지 않는다. 사진과 분류 후보가 충돌하면 짧은 객관식 질문으로 확인한다." : "";
+      const mlInstruction = hint ? "\ncontext.photoClassifier는 별도 학습 모델의 보조 점수다. 정답·사진 관찰·안전 확률·법적 판단이 아니다. 원본 사진과 사용자 선택을 우선하고 점수만으로 ready=true나 문제 없음을 확정하지 않는다. not_pothole은 포트홀 외의 다른 불편·위험이 없다는 뜻이 아니다. regions는 원본 사진에서 확인할 상대 좌표 검색 창이며 실제 물체 경계가 아니다. 해당 영역에서 작은 파손 단서가 실제 보이는지 확인한다. 사진과 분류 후보가 충돌하면 짧은 객관식 질문으로 확인한다." : "";
       const analysis = await generateGeminiJson({ key: config.geminiApiKey, model, systemInstruction: instructions + mlInstruction + correction, contents, schema, timeoutMs: config.uwatTimeoutMs ?? 45_000, totalTimeoutMs: deadline - Date.now() });
       return validateAnalysis(analysis, sources, regulatoryContext);
     } catch (error) {

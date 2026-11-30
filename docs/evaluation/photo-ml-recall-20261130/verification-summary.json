@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-30",
+  "nodeTests": {
+    "pass": 88,
+    "fail": 0
+  },
+  "pythonTests": {
+    "pass": 37,
+    "fail": 0
+  },
+  "typescript": "passed",
+  "productionBuild": "passed",
+  "pipCheck": "passed",
+  "realPublicInference": 15,
+  "realProviderCalls": 4,
+  "operationalRecallTargetAchieved": false,
+  "roadUpgradeAdopted": false,
+  "mode": "shadow",
+  "phoneTestPerformed": false,
+  "environmentUnchanged": true,
+  "upstreamMain": "f8939d0e7edf4c3f63e67e8766dec467cacb4e30",
+  "roadWarmStartSha256": "7863dc76bc5de6e0bf79a0671e05a08565606a8552a8f35e08763aa48971987b"
+}

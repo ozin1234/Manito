@@ -142,6 +142,6 @@ def prepare_manifest(image_root, output):
     if output.exists():
         raise ValueError("Refusing to overwrite an existing label manifest")
     output.parent.mkdir(parents=True, exist_ok=True)
-    rows = [{"id": f"photo-{i:06d}", "file": file.relative_to(root).as_posix(), "issueType": "TODO", "incidentId": "TODO", "split": "TODO", "humanVerified": False, "trainingAllowed": False, "source": "TODO: ownership/license and consent basis"} for i, file in enumerate(files, 1)]
+    rows = [{"id": f"photo-{i:06d}", "file": file.relative_to(root).as_posix(), "issueType": "TODO", "targets": {}, "incidentId": "TODO", "split": "TODO", "humanVerified": False, "trainingAllowed": False, "source": "TODO: ownership/license and consent basis"} for i, file in enumerate(files, 1)]
     output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
     return len(rows)

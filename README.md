@@ -30,7 +30,7 @@
 
 ## 로컬 실행
 
-사진 머신러닝 개발 환경은 `node --run ml:bootstrap`으로 준비하고 `node --run ml:serve`로 실행합니다. 공개 사진의 포트홀·노면 파손 분류기를 별도 학습하며 현재 초기 모델은 비교 기록용 `shadow` 모드입니다. 기존 Gemini·RAG를 대체하거나 운영 사이트에 자동 배포하지 않습니다. 실행·정답 데이터·학습·평가·서버 연결은 [사진 ML 안내](services/photo-ml/README.md)를 참고하세요.
+사진 머신러닝은 생활불편·도로·안전재난의 쓰레기 방치·더미·포트홀·균열·침수 단서를 별도 학습합니다. 현재 성능 기준은 미통과여서 기존 도로 모델을 유지하고 새 점수는 `shadow` 비교로만 실행합니다. 기존 Gemini·RAG와 운영 사이트는 유지합니다. 전달 모델 실행·재학습은 [세 범주 ML 안내](docs/PHOTO_ML_CATEGORIES.md), 실제 수치와 검증 범위는 [검증 기록](docs/PHOTO_ML_VALIDATION_20261130.md)을 참고하세요.
 
 Node.js 24 이상에서 `node --run setup` 후 `node --run dev`를 실행합니다. 웹 기본 주소는 `http://127.0.0.1:5174/`입니다. 사진 분석에 서버의 `GEMINI_API_KEY`가 필요합니다. 키는 `.env`에만 두고 Git에 넣지 않습니다.
 

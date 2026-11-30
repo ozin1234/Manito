@@ -1,0 +1,151 @@
+{
+  "candidateModelId": "9832df44db338e536a92b765391f8d92b0fdfe5826ea13e4d99f3a0d3d90d156",
+  "weightsSha256": "21d79744440499ee0f98e1f1f6e7b09369b3a161a53774fb6cebd26bba5b508c",
+  "threshold": 0.24270738661289215,
+  "criteriaFixedBeforeExternalScoring": {
+    "maximumCountryFalsePositiveRate": 0.15,
+    "maximumFalsePositiveRate": 0.1,
+    "minimumCountryPrecision": 0.8,
+    "minimumCountryRecall": 0.8,
+    "minimumNegativeCasesPerCountry": 100,
+    "minimumPositiveCasesPerCountry": 50,
+    "minimumPrecision": 0.85,
+    "minimumRecall": 0.85,
+    "minimumRecallLower95Bound": 0.75,
+    "scope": "pothole_evidence_only"
+  },
+  "summary": {
+    "samples": 599,
+    "tp": 8,
+    "fp": 7,
+    "fn": 291,
+    "tn": 293,
+    "recall": 0.026755852842809364,
+    "precision": 0.5333333333333333,
+    "falsePositiveRate": 0.023333333333333334,
+    "f2": 0.03303055326176713,
+    "accuracy": 0.5025041736227045,
+    "positiveRate": 0.025041736227045076,
+    "recall95Wilson": [
+      0.013618669541996347,
+      0.05189897423755571
+    ],
+    "precision95Wilson": [
+      0.30116980025498397,
+      0.7519046463426261
+    ],
+    "falsePositive95Wilson": [
+      0.011347660299125234,
+      0.04737197226827532
+    ],
+    "acquisitionCluster95Bootstrap": {
+      "groups": 158,
+      "repeats": 1000,
+      "recall": [
+        0.010675210115847657,
+        0.04698461441053564
+      ],
+      "precision": [
+        0.26666666666666666,
+        0.7857142857142857
+      ],
+      "falsePositiveRate": [
+        0.009372106481481481,
+        0.041811846689895474
+      ]
+    }
+  },
+  "byCountry": {
+    "czech": {
+      "samples": 299,
+      "tp": 1,
+      "fp": 1,
+      "fn": 148,
+      "tn": 149,
+      "recall": 0.006711409395973154,
+      "precision": 0.5,
+      "falsePositiveRate": 0.006666666666666667,
+      "f2": 0.008361204013377926,
+      "accuracy": 0.5016722408026756,
+      "positiveRate": 0.006688963210702341,
+      "recall95Wilson": [
+        0.0011857126133513265,
+        0.03703336005034936
+      ],
+      "precision95Wilson": [
+        0.09453120573423074,
+        0.9054687942657693
+      ],
+      "falsePositive95Wilson": [
+        0.0011778013350174366,
+        0.03679283977481815
+      ],
+      "acquisitionCluster95Bootstrap": {
+        "groups": 36,
+        "repeats": 1000,
+        "recall": [
+          0.0,
+          0.020273717595146165
+        ],
+        "precision": [
+          0.0,
+          1.0
+        ],
+        "falsePositiveRate": [
+          0.0,
+          0.021739130434782608
+        ]
+      }
+    },
+    "japan": {
+      "samples": 300,
+      "tp": 7,
+      "fp": 6,
+      "fn": 143,
+      "tn": 144,
+      "recall": 0.04666666666666667,
+      "precision": 0.5384615384615384,
+      "falsePositiveRate": 0.04,
+      "f2": 0.057096247960848286,
+      "accuracy": 0.5033333333333333,
+      "positiveRate": 0.043333333333333335,
+      "recall95Wilson": [
+        0.022786549161261972,
+        0.09318647239912747
+      ],
+      "precision95Wilson": [
+        0.29143795714506004,
+        0.7679393219046169
+      ],
+      "falsePositive95Wilson": [
+        0.01845916060207442,
+        0.08451346421655606
+      ],
+      "acquisitionCluster95Bootstrap": {
+        "groups": 122,
+        "repeats": 1000,
+        "recall": [
+          0.017792393675027267,
+          0.07879186602870812
+        ],
+        "precision": [
+          0.25,
+          0.8
+        ],
+        "falsePositiveRate": [
+          0.013793103448275862,
+          0.070436165379373
+        ]
+      }
+    }
+  },
+  "advisoryCriteriaPassed": false,
+  "latencyMs": {
+    "p50": 177.22100000537466,
+    "p95": 249.7245100006694
+  },
+  "limitations": [
+    "Wilson intervals assume independent samples; nearby frames may remain correlated.",
+    "Country-held-out results do not establish Korean field-photo performance."
+  ]
+}

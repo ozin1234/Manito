@@ -1,0 +1,26 @@
+{
+  "modelId": "48d1f5979b8d14683b2825c3ef0b13be5e8cb7bdcb2c374314ee82e23e833407",
+  "manifestSha256": "f0cc0ade0720cd28ad6d75fc9df56518002a02f32d8a1dc0453e7d1628e67cbc",
+  "selectionUses": "validation_only",
+  "testUsedForCalibration": false,
+  "operatingPoint": {
+    "threshold": 0.42052537656778477,
+    "metrics": {
+      "samples": 512,
+      "tp": 209,
+      "fp": 302,
+      "fn": 0,
+      "tn": 1,
+      "recall": 1.0,
+      "precision": 0.4090019569471624,
+      "falsePositiveRate": 0.9966996699669967,
+      "f2": 0.7757980697847069,
+      "accuracy": 0.41015625,
+      "positiveRate": 0.998046875
+    },
+    "constraintsMet": false,
+    "minimumPrecision": 0.85,
+    "maximumFalsePositiveRate": 0.1,
+    "targetRecall": 0.9
+  }
+}

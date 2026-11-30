@@ -5,7 +5,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .data import decode_data_url
-from .taxonomy import PROTOCOL
+from .taxonomy import PROTOCOL, ISSUES
 
 
 def make_server(model, token, host="127.0.0.1", port=8791):
@@ -45,7 +45,10 @@ def make_server(model, token, host="127.0.0.1", port=8791):
             if self.path != "/healthz":
                 self.reply(404, {"error": {"code": "NOT_FOUND"}})
                 return
-            self.reply(200, {"protocol": PROTOCOL, "modelId": model.metadata["modelId"], "datasetKind": model.metadata["datasetKind"], "assistEligible": model.metadata["assistEligible"]})
+            coverage = model.metadata.get("coverage") or {issue: {"trained": issue in model.metadata.get("classes", [])} for issue, (category, _) in ISSUES.items() if category and not issue.startswith("other_")}
+            self.reply(200, {"protocol": PROTOCOL, "modelId": model.metadata["modelId"], "datasetKind": model.metadata["datasetKind"], "assistEligible": model.metadata["assistEligible"],
+                             "trainedIssues": sorted(issue for issue, details in coverage.items() if details.get("trained") is True),
+                             "pendingIssues": sorted(issue for issue, details in coverage.items() if details.get("trained") is False)})
 
         def do_POST(self):
             if not self.authorized():

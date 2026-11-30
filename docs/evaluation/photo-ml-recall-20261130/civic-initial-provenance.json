@@ -1,0 +1,143 @@
+{
+  "manifestSha256": "a91cf002523cbc00ba09d852cdbefffbaf4efc8246020eeb97b3a8f52e863355",
+  "tacoAnnotationSha256": "b094bafa8ad5354fa41d415e9317dd467a731c6b5e18244419420751856b4cf8",
+  "floodArchiveSha256": "f093328d9b607c409eb66eb071727d46be697ebb574d2b2f19407d5801a95003",
+  "counts": {
+    "train": {
+      "flooding": 262,
+      "unknown": 674,
+      "pothole": 297,
+      "road_damage": 299,
+      "trash_scattered": 240
+    },
+    "validation": {
+      "flooding": 88,
+      "unknown": 199,
+      "pothole": 120,
+      "road_damage": 120,
+      "trash_scattered": 60
+    },
+    "test": {
+      "flooding": 89,
+      "unknown": 281,
+      "road_damage": 120,
+      "pothole": 120,
+      "trash_scattered": 113
+    }
+  },
+  "acquisitionGroups": {
+    "train": 343,
+    "validation": 111,
+    "test": 229
+  },
+  "excluded": [
+    {
+      "id": "taco-batch_7-000000",
+      "reason": "invalid_source_photo_or_polygon"
+    },
+    {
+      "id": "taco-batch_7-000006",
+      "reason": "invalid_source_photo_or_polygon"
+    },
+    {
+      "id": "taco-batch_7-000012",
+      "reason": "invalid_source_photo_or_polygon"
+    },
+    {
+      "id": "taco-batch_7-000005",
+      "reason": "invalid_source_photo_or_polygon"
+    },
+    {
+      "id": "taco-batch_7-000004",
+      "reason": "invalid_source_photo_or_polygon"
+    },
+    {
+      "id": "taco-batch_7-000002",
+      "reason": "invalid_source_photo_or_polygon"
+    },
+    {
+      "id": "taco-batch_7-000001",
+      "reason": "invalid_source_photo_or_polygon"
+    },
+    {
+      "id": "flood-370",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "flood-370-background",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "taco-batch_5-000086-background",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "taco-batch_5-000097-background",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "taco-batch_5-000100-background",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "flood-273",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "road-india-India_000670",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "road-india-India_002736",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "road-india-India_004613",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "road-india-India_004731",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "road-india-India_006325",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "road-india-India_007378",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "road-italy-vlcsnap-00029",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "road-italy-vlcsnap-00042",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "taco-batch_3-IMG_4865-background",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "taco-batch_3-IMG_4914-background",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    },
+    {
+      "id": "taco-batch_3-IMG_5066-background",
+      "reason": "duplicate_or_cross_split_visual_neighbor"
+    }
+  ],
+  "scope": [
+    "living",
+    "road",
+    "safety"
+  ],
+  "limitations": [
+    "Trash label means visible litter, not proof of illegal dumping or a distinction between scattered litter and piles.",
+    "Unknown crops have no target annotation, not a guarantee of no other issue.",
+    "TACO batches and flood visual groups are proxies, not verified independent sites or events.",
+    "No Korean field performance or operational eligibility is established by this public pilot.",
+    "Source annotations are human-made; the K-ROAD team has not independently re-annotated every image."
+  ]
+}

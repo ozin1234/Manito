@@ -13,11 +13,14 @@ from .taxonomy import EXTRACTOR
 
 
 class ImageFeatures:
-    def __init__(self):
+    def __init__(self, backbone_file=None):
         torch.set_num_threads(2)
         self.weights = MobileNet_V3_Small_Weights.IMAGENET1K_V1
-        self.network = mobilenet_v3_small(weights=self.weights).eval()
+        self.network = mobilenet_v3_small(weights=None if backbone_file else self.weights).eval()
         self.network.classifier = torch.nn.Identity()
+        if backbone_file:
+            from .localized_cnn import load_weights
+            load_weights(self.network, backbone_file)
         for parameter in self.network.parameters():
             parameter.requires_grad_(False)
         # Letterbox preserves edge hazards; preprocessing is identical at training and inference.

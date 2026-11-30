@@ -42,7 +42,7 @@ jobs:
       - name: Install photo ML test dependencies
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install -r services/photo-ml/requirements-test.txt
+          .venv/bin/python -m pip install -r services/photo-ml/requirements-cpu.txt
       - name: Test data separation, trained head and inference contract
         env:
           PYTHONPATH: services/photo-ml

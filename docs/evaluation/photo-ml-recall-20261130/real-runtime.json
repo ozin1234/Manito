@@ -1,0 +1,792 @@
+{
+  "checkedAt": "2026-11-30T05:21:33.624Z",
+  "health": {
+    "protocol": "kroad-photo-classifier/v1",
+    "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+    "datasetKind": "public_pilot",
+    "assistEligible": false,
+    "trainedIssues": [
+      "flooding",
+      "pothole",
+      "road_damage",
+      "trash_pile",
+      "trash_scattered"
+    ],
+    "pendingIssues": [
+      "facility_damage",
+      "ice_risk",
+      "road_obstruction",
+      "rockfall",
+      "safety_facility",
+      "streetlight_fault",
+      "vehicle_incident"
+    ]
+  },
+  "healthStatus": 200,
+  "unauthorizedStatus": 401,
+  "invalidImageStatus": 400,
+  "predictions": [
+    {
+      "publicSampleId": "street-11210",
+      "publisherType": "trash_scattered",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9555001322310551,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6485421267552879,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.48384498489084027,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.36910454034261103,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.6582187983874408,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 2580
+    },
+    {
+      "publicSampleId": "street-11282",
+      "publisherType": "trash_scattered",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9888187651943776,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6599040047316433,
+          "threshold": 0.6583865239817336,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.46585036974380745,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3844397124607075,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.8056131531478811,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 159
+    },
+    {
+      "publicSampleId": "street-11390",
+      "publisherType": "trash_scattered",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9800862195196132,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6597769286896538,
+          "threshold": 0.6583865239817336,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.46445588562998547,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.29620295350976766,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.674107173106883,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 122
+    },
+    {
+      "publicSampleId": "street-11525",
+      "publisherType": "trash_pile",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9991221429597724,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6598604346871507,
+          "threshold": 0.6583865239817336,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.4709149453615685,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.44026056588400864,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.8262958031187077,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 187
+    },
+    {
+      "publicSampleId": "street-11557",
+      "publisherType": "trash_pile",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9850933406126994,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6599458181270078,
+          "threshold": 0.6583865239817336,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.46445715790847714,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.35748940477667,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.6144660906910071,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 473
+    },
+    {
+      "publicSampleId": "street-11730",
+      "publisherType": "trash_pile",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9973134926351072,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6598149390236767,
+          "threshold": 0.6583865239817336,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.46383044705209425,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.4806227505695157,
+          "threshold": 0.45176985144158127,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.7416094803035432,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 123
+    },
+    {
+      "publicSampleId": "flood-10",
+      "publisherType": "flooding",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9481188083226291,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6389321013148204,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.5006800851249279,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.32461362604400024,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.4670660334821205,
+          "threshold": 0.5668133542083879,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 149
+    },
+    {
+      "publicSampleId": "flood-106",
+      "publisherType": "flooding",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.933755340847834,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6464628405614082,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.45411865971285237,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3703670483147292,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.4827961615739468,
+          "threshold": 0.5668133542083879,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 106
+    },
+    {
+      "publicSampleId": "flood-11",
+      "publisherType": "flooding",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9969969132481526,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6577989293707943,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.47054409855419993,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3011023597324466,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.45913676635065614,
+          "threshold": 0.5668133542083879,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 106
+    },
+    {
+      "publicSampleId": "road-czech-Czech_000108",
+      "publisherType": "pothole",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9324540461063213,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6296516414734356,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.36993590607815297,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3582273548035921,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.575718304078135,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 175
+    },
+    {
+      "publicSampleId": "road-czech-Czech_000275",
+      "publisherType": "pothole",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9303561756693228,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6312457789899321,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.4701025035293634,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3466180816421794,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.5561535827023389,
+          "threshold": 0.5668133542083879,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 160
+    },
+    {
+      "publicSampleId": "road-czech-Czech_000296",
+      "publisherType": "pothole",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.914555796273309,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6292138955678079,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.41687225884682616,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3423041577659446,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.5529641783580951,
+          "threshold": 0.5668133542083879,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 189
+    },
+    {
+      "publicSampleId": "road-czech-Czech_000041",
+      "publisherType": "road_damage",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.8776447575389329,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.6539922621362511,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.46290134389638676,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3525977717756042,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.5966421724029793,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 170
+    },
+    {
+      "publicSampleId": "road-czech-Czech_000115",
+      "publisherType": "road_damage",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9501883875594607,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.5916043680592806,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.5498808511842538,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3891323356046372,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.6183351614445282,
+          "threshold": 0.5668133542083879,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 157
+    },
+    {
+      "publicSampleId": "road-czech-Czech_000273",
+      "publisherType": "road_damage",
+      "httpStatus": 200,
+      "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+      "primaryCandidate": "road_damage",
+      "evidence": [
+        {
+          "issueType": "flooding",
+          "score": 0.9207635433241187,
+          "threshold": 0.7156741074985818,
+          "predicted": true,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "pothole",
+          "score": 0.627739741742172,
+          "threshold": 0.6583865239817336,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "road_damage",
+          "score": 0.4970314521070515,
+          "threshold": 0.5680233733770713,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_pile",
+          "score": 0.3653168873395356,
+          "threshold": 0.45176985144158127,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        },
+        {
+          "issueType": "trash_scattered",
+          "score": 0.5533960220842351,
+          "threshold": 0.5668133542083879,
+          "predicted": false,
+          "heldOutCriteriaPassed": false
+        }
+      ],
+      "durationMs": 143
+    }
+  ],
+  "realProviderFlows": [
+    {
+      "publicSampleId": "street-11210",
+      "httpStatus": 200,
+      "phase": "conversation",
+      "issueType": "none",
+      "referenceCount": 1,
+      "clarificationOptions": 0,
+      "privateIntake": false,
+      "classifier": {
+        "status": "predicted",
+        "usedInPrompt": false,
+        "evidenceTypes": [
+          "flooding",
+          "pothole",
+          "road_damage",
+          "trash_pile",
+          "trash_scattered"
+        ]
+      },
+      "durationMs": 3620
+    },
+    {
+      "publicSampleId": "street-11525",
+      "httpStatus": 200,
+      "phase": "needs_clarification",
+      "issueType": "trash_scattered",
+      "referenceCount": 3,
+      "clarificationOptions": 3,
+      "privateIntake": false,
+      "classifier": {
+        "status": "predicted",
+        "usedInPrompt": false,
+        "evidenceTypes": [
+          "flooding",
+          "pothole",
+          "road_damage",
+          "trash_pile",
+          "trash_scattered"
+        ]
+      },
+      "durationMs": 3410
+    },
+    {
+      "publicSampleId": "flood-10",
+      "httpStatus": 200,
+      "phase": "submitted",
+      "issueType": "flooding",
+      "referenceCount": 3,
+      "clarificationOptions": 0,
+      "privateIntake": true,
+      "classifier": {
+        "status": "predicted",
+        "usedInPrompt": false,
+        "evidenceTypes": [
+          "flooding",
+          "pothole",
+          "road_damage",
+          "trash_pile",
+          "trash_scattered"
+        ]
+      },
+      "durationMs": 3644
+    },
+    {
+      "publicSampleId": "road-czech-Czech_000108",
+      "httpStatus": 200,
+      "phase": "needs_clarification",
+      "issueType": "safety_facility",
+      "referenceCount": 3,
+      "clarificationOptions": 4,
+      "privateIntake": false,
+      "classifier": {
+        "status": "predicted",
+        "usedInPrompt": false,
+        "evidenceTypes": [
+          "flooding",
+          "pothole",
+          "road_damage",
+          "trash_pile",
+          "trash_scattered"
+        ]
+      },
+      "durationMs": 3484
+    }
+  ],
+  "scope": "Real public-image CPU inference and optional real Gemini/RAG calls; isolated QA intake only, not field accuracy or a device test"
+}

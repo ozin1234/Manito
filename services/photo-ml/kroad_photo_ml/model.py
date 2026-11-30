@@ -98,3 +98,53 @@ class PhotoModel:
             "abstained": not accepted,
             "candidates": [{"issueType": self.classes[index], "score": float(scores[0, index])} for index in ordered],
         }
+
+
+def load_photo_model(folder):
+    filename = Path(folder) / "model.json"
+    if filename.stat().st_size > 2_000_000:
+        raise ValueError("Model metadata is too large")
+    metadata = json.loads(filename.read_text(encoding="utf-8"))
+    if metadata.get("headType") == "ssdlite_pothole":
+        from .ssd_cnn import SsdPhotoModel
+        return SsdPhotoModel(folder)
+    if metadata.get("headType") == "evidence_bundle":
+        from .bundle import EvidenceBundle
+        return EvidenceBundle(folder)
+    if metadata.get("headType") in {"civic_multilabel", "pooled_pothole"}:
+        from .civic_model import CivicPhotoModel
+        return CivicPhotoModel(folder)
+    if metadata.get("headType") == "center_heatmap":
+        from .center_cnn import CenterPhotoModel
+        return CenterPhotoModel(folder)
+    if metadata.get("headType") == "localized_cnn":
+        from .localized_cnn import LocalizedCnnModel
+        return LocalizedCnnModel(folder)
+    return PhotoModel(folder)
+
+
+def read_evaluation(folder):
+    """Read sealed reports without downloading backbones or rerunning a test."""
+    folder = Path(folder).resolve()
+    def metadata(directory):
+        file = directory / "model.json"
+        if file.stat().st_size > 2_000_000:
+            raise ValueError("Model metadata is too large")
+        value = json.loads(file.read_text(encoding="utf-8"))
+        if value.get("protocol") != PROTOCOL or value.get("modelId") != model_id(value):
+            raise ValueError("Model report metadata digest is invalid")
+        return value
+    meta = metadata(folder)
+    if meta.get("headType") == "evidence_bundle":
+        primary, civic = metadata(folder / "pothole"), metadata(folder / "civic")
+        if primary["modelId"] != meta["primaryModelId"] or civic["modelId"] != meta["civicModelId"]:
+            raise ValueError("Report components differ from the frozen bundle")
+        return {"modelId": meta["modelId"], "assistEligible": meta["assistEligible"], "coverage": meta["coverage"],
+                "roadUpgradeAdopted": meta.get("roadUpgradeAdopted", False), "roadSpecialist": primary.get("externalEvaluation") or primary.get("evaluation"),
+                "rejectedRoadCandidate": meta.get("rejectedRoadCandidate"), "categoryEvidence": civic["evaluation"]}
+    if meta.get("externalEvaluationPending") is True:
+        raise ValueError("The external test has not been sealed; use recall-evaluate first")
+    report = meta.get("externalEvaluation") or meta.get("evaluation")
+    if not isinstance(report, dict):
+        raise ValueError("No sealed evaluation report is available")
+    return report

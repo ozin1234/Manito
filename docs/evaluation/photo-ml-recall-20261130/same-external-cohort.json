@@ -1,0 +1,102 @@
+{
+  "sameCohort": true,
+  "newModelUnchangedAfterSealedTest": true,
+  "old": {
+    "samples": 599,
+    "tp": 0,
+    "fp": 1,
+    "fn": 299,
+    "tn": 299,
+    "recall": 0.0,
+    "precision": 0.0,
+    "falsePositiveRate": 0.0033333333333333335,
+    "f2": 0.0,
+    "accuracy": 0.4991652754590985,
+    "positiveRate": 0.001669449081803005,
+    "recall95Wilson": [
+      0.0,
+      0.012684719046240528
+    ],
+    "precision95Wilson": [
+      0.0,
+      0.7934506856227626
+    ],
+    "falsePositive95Wilson": [
+      0.0005886577218511581,
+      0.018636693694531237
+    ]
+  },
+  "new": {
+    "samples": 599,
+    "tp": 8,
+    "fp": 7,
+    "fn": 291,
+    "tn": 293,
+    "recall": 0.026755852842809364,
+    "precision": 0.5333333333333333,
+    "falsePositiveRate": 0.023333333333333334,
+    "f2": 0.03303055326176713,
+    "accuracy": 0.5025041736227045,
+    "positiveRate": 0.025041736227045076,
+    "recall95Wilson": [
+      0.013618669541996347,
+      0.05189897423755571
+    ],
+    "precision95Wilson": [
+      0.30116980025498397,
+      0.7519046463426261
+    ],
+    "falsePositive95Wilson": [
+      0.011347660299125234,
+      0.04737197226827532
+    ]
+  },
+  "note": "The old classifier did not train on the new normal/other-damage controls; its negative class was road_damage.",
+  "oldAtSameValidationConstraints": {
+    "calibration": {
+      "threshold": 0.42052537656778477,
+      "metrics": {
+        "samples": 512,
+        "tp": 209,
+        "fp": 302,
+        "fn": 0,
+        "tn": 1,
+        "recall": 1.0,
+        "precision": 0.4090019569471624,
+        "falsePositiveRate": 0.9966996699669967,
+        "f2": 0.7757980697847069,
+        "accuracy": 0.41015625,
+        "positiveRate": 0.998046875
+      },
+      "constraintsMet": false,
+      "minimumPrecision": 0.85,
+      "maximumFalsePositiveRate": 0.1,
+      "targetRecall": 0.9
+    },
+    "test": {
+      "samples": 599,
+      "tp": 291,
+      "fp": 299,
+      "fn": 8,
+      "tn": 1,
+      "recall": 0.9732441471571907,
+      "precision": 0.49322033898305084,
+      "falsePositiveRate": 0.9966666666666667,
+      "f2": 0.8146696528555432,
+      "accuracy": 0.48747913188647746,
+      "positiveRate": 0.9849749582637729,
+      "recall95Wilson": [
+        0.9481010257624443,
+        0.9863813304580036
+      ],
+      "precision95Wilson": [
+        0.453053353268628,
+        0.5334750376323928
+      ],
+      "falsePositive95Wilson": [
+        0.9813633063054688,
+        0.9994113422781488
+      ]
+    }
+  }
+}

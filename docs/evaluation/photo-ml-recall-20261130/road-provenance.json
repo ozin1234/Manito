@@ -1,0 +1,459 @@
+{
+  "version": "recall-data-v2",
+  "labelMeaning": "Annotated pothole vs no annotated pothole; negative does not mean no other issue",
+  "manifestSha256": "f0cc0ade0720cd28ad6d75fc9df56518002a02f32d8a1dc0453e7d1628e67cbc",
+  "counts": {
+    "train": {
+      "italy:pothole": 622,
+      "italy:not_pothole": 922,
+      "india:not_pothole": 285,
+      "india:pothole": 271
+    },
+    "validation": {
+      "italy:pothole": 130,
+      "italy:not_pothole": 238,
+      "india:not_pothole": 65,
+      "india:pothole": 79
+    },
+    "test": {
+      "japan:not_pothole": 150,
+      "japan:pothole": 150,
+      "czech:not_pothole": 150,
+      "czech:pothole": 149
+    }
+  },
+  "acquisitionGroups": {
+    "train": 84,
+    "validation": 22,
+    "test": 158
+  },
+  "exclusions": {
+    "invalid_photo_or_annotation": 38,
+    "unrecognized_publisher_label": 1,
+    "external_near_duplicate": 1,
+    "development_near_duplicate": 38,
+    "ambiguous_duplicate_label": 21
+  },
+  "excluded": [
+    {
+      "id": "italy-20250216_164541",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250219_164754",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250219_164813",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250219_170258",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_143908",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_143917",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144145",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144154",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144304",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144310",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144352",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144821",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144906",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144911",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-20250223_144948",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-00058",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-00170",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-00205",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h02m07s200",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h04m29s066",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h04m45s733",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h04m50s312",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h06m28s723",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h10m25s907",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-18h30m24s122",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-18h30m26s925",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-18h41m45s164",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-18h47m04s939",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h13m29s907",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h14m04s766",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h25m16s322",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h26m05s423",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h17m45s679",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h29m25s660",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-26-20h34m50s947",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-26-20h36m00s346",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-26-20h40m57s113",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-26-20h42m15s464",
+      "reason": "invalid_photo_or_annotation"
+    },
+    {
+      "id": "India/train/annotations/xmls/India_006389.xml",
+      "reason": "unrecognized_publisher_label"
+    },
+    {
+      "id": "czech-Czech_002857",
+      "reason": "external_near_duplicate"
+    },
+    {
+      "id": "italy-20250223_143958",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-00011",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-00015",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-00016",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-00021",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-00022",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h01m51s484",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h04m14s457",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-17h06m17s642",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-18h30m17s408",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-18h33m37s340",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-18h47m18s976",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-18h47m28s460",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h14m21s092",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h14m36s043",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h15m38s268",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h15m49s227",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h15m54s469",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h24m37s734",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h25m45s670",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h30m06s450",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h30m06s580",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h30m28s596",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h30m28s793",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-18-23h30m28s990",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-13h53m18s160",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-13h53m28s938",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-13h53m30s157",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h05m09s849",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h05m11s136",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h06m44s323",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h06m46s071",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h06m47s953",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h07m11s728",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h07m17s013",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h10m30s092",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h10m31s420",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h16m02s772",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h17m59s275",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h22m33s748",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h27m03s552",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h29m52s169",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h41m49s395",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-15h03m10s511",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-15h05m02s468",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-14h56m56s152",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-15h05m07s275",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-15h05m39s456",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-15h06m03s837",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-15h10m40s348",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-19-15h10m41s342",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-26-20h36m04s054",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap-2025-02-26-20h42m24s605",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap_2025-03-16-15h15m46s340",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap_2025-03-16-15h15m48s964",
+      "reason": "ambiguous_duplicate_label"
+    },
+    {
+      "id": "italy-vlcsnap_2025-03-16-15h15m56s199",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap_2025-03-16-15h19m36s147",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap_2025-03-16-15h20m16s505",
+      "reason": "development_near_duplicate"
+    },
+    {
+      "id": "italy-vlcsnap_2025-03-16-15h20m18s580",
+      "reason": "development_near_duplicate"
+    }
+  ],
+  "externalCountriesReservedBeforeTraining": [
+    "japan",
+    "czech"
+  ],
+  "sources": [
+    {
+      "doi": "10.5281/zenodo.18528034",
+      "sha256": "c7b7247c611efa0a12eb8b998583da496f90c9b4859e9e1de2c1b06adbb80cef",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "doi": "10.6084/m9.figshare.21431547.v1",
+      "fileId": 38030910,
+      "publishedWholeArchiveMd5": "b62bd51d2ffcfaa76c60f234f0cc2bb3",
+      "wholeArchiveMd5Rechecked": false,
+      "subsetIntegrity": "ZIP member CRC32 and extracted photo SHA256",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "limitations": [
+    "Acquisition groups are conservative date/filename sequence proxies, not verified GPS routes.",
+    "Publisher labels were not independently re-annotated by K-ROAD.",
+    "Country-held-out testing does not establish Korean resident-photo performance."
+  ]
+}

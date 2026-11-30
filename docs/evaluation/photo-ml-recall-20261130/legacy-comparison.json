@@ -1,0 +1,57 @@
+{
+  "role": "previously_viewed_legacy_diagnostic_not_independent_test",
+  "old": {
+    "samples": 468,
+    "tp": 20,
+    "fp": 20,
+    "fn": 99,
+    "tn": 329,
+    "recall": 0.16806722689075632,
+    "precision": 0.5,
+    "falsePositiveRate": 0.05730659025787966,
+    "f2": 0.19379844961240314,
+    "accuracy": 0.7457264957264957,
+    "positiveRate": 0.08547008547008547,
+    "recall95Wilson": [
+      0.11151323137795995,
+      0.24538141348853776
+    ],
+    "precision95Wilson": [
+      0.35199526933465386,
+      0.6480047306653461
+    ],
+    "falsePositive95Wilson": [
+      0.03740010110697433,
+      0.08685247104604282
+    ]
+  },
+  "new": {
+    "samples": 468,
+    "tp": 6,
+    "fp": 8,
+    "fn": 113,
+    "tn": 341,
+    "recall": 0.05042016806722689,
+    "precision": 0.42857142857142855,
+    "falsePositiveRate": 0.022922636103151862,
+    "f2": 0.06122448979591837,
+    "accuracy": 0.7414529914529915,
+    "positiveRate": 0.029914529914529916,
+    "recall95Wilson": [
+      0.023310322236378966,
+      0.105648247392928
+    ],
+    "precision95Wilson": [
+      0.21380798904474121,
+      0.6740935542034926
+    ],
+    "falsePositive95Wilson": [
+      0.011660038853671013,
+      0.04457331560249309
+    ]
+  },
+  "limitations": [
+    "Brazilian masks use the publisher's original defect definition.",
+    "This set was viewed during earlier development; its results do not select the new model."
+  ]
+}

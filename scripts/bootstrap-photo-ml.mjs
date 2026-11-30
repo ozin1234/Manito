@@ -15,6 +15,13 @@ async function run(args) {
   if (code) throw new Error("Photo ML preparation stopped. No existing model or environment was overwritten.");
 }
 await run(["setup"]);
+const expanded = ".local/photo-ml/models/kroad-civic-v1";
+if (existsSync(path.join(root, expanded, "model.json"))) {
+  initializePhotoMl(root);
+  console.log("Expanded category model bundle is present. Dependencies and private settings are ready; no legacy training was started.");
+  process.exit(0);
+}
+console.log("No expanded model bundle found. Preparing the legacy road-only baseline; this does not train the expanded complaint categories.");
 const data = ".local/photo-ml/public-road-v1";
 const model = ".local/photo-ml/models/public-road-v2";
 mkdirSync(path.join(root, ".local/photo-ml"), { recursive: true });
