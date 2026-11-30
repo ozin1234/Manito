@@ -32,6 +32,8 @@
 
 사진 머신러닝은 생활불편·도로·안전재난의 쓰레기 방치·더미·포트홀·균열·침수 단서를 별도 학습합니다. 현재 성능 기준은 미통과여서 기존 도로 모델을 유지하고 새 점수는 `shadow` 비교로만 실행합니다. 기존 Gemini·RAG와 운영 사이트는 유지합니다. 전달 모델 실행·재학습은 [세 범주 ML 안내](docs/PHOTO_ML_CATEGORIES.md), 실제 수치와 검증 범위는 [검증 기록](docs/PHOTO_ML_VALIDATION_20261130.md)을 참고하세요.
 
+모델 포함 Windows 패키지는 압축을 푼 뒤 `KROAD-START.cmd`로 실행합니다. 처음에는 의존성을 준비하고 서버가 준비되면 브라우저를 엽니다. 필요한 Node/Python 버전과 서버 키 설정은 [실행 패키지 안내](docs/LOCAL_APP_PACKAGE.md)를 확인하세요. Git 소스만으로는 학습 가중치가 포함되지 않습니다.
+
 Node.js 24 이상에서 `node --run setup` 후 `node --run dev`를 실행합니다. 웹 기본 주소는 `http://127.0.0.1:5174/`입니다. 사진 분석에 서버의 `GEMINI_API_KEY`가 필요합니다. 키는 `.env`에만 두고 Git에 넣지 않습니다.
 
 - `node --run test`: API·위치·동의·관리·클라우드 저장 자동 검사
