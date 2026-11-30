@@ -70,6 +70,7 @@ export async function createReport(body, config, approvedAssistant = null) {
     photoUrl: photo ? `/api/v1/reports/${id}/photo` : null,
     createdAt: now, status: privateSubmission ? "received" : "draft", agencyStatus: privateSubmission ? "received_in_platform" : "not_submitted",
     ...(privateSubmission ? { visibility: "private", photoAttached: true, receivedAt: now, receiptHash: approvedAssistant.receiptHash, submission: { destination: "kroad_admin", method: "photo_ai", confirmation: approvedAssistant.clarified ? "multiple_choice" : "photo", reference: `KR-${id.slice(0, 8).toUpperCase()}` }, locationStatus: missingLocation ? "pending" : "provided" } : {}),
+    ...(privateSubmission && approvedAssistant.test ? { test: true } : {}),
     ...(approvedAssistant ? { assistant: { sessionId: id, model: approvedAssistant.model, sources: approvedAssistant.sources, reason: approvedAssistant.reason, confirmedAt: approvedAssistant.confirmedAt, ...(privateSubmission ? { answers: approvedAssistant.answers ?? [] } : {}) } } : {}),
   };
   const directory = config.reportsDir;
@@ -123,16 +124,41 @@ export async function getTrackedReport(config, id, receiptToken) {
   return report ? reportView(report) : null;
 }
 
+const reportUpdates = new Map();
+
+async function updatePrivateReport(config, id, receiptToken, patch) {
+  if (!/^[0-9a-f-]{36}$/.test(id ?? "")) throw new ApiError("REPORT_NOT_FOUND", "접수증으로 해당 제보를 확인할 수 없습니다.", 404);
+  const filename = filePaths(config.reportsDir, id).json;
+  const update = (reportUpdates.get(filename) ?? Promise.resolve()).catch(() => {}).then(async () => {
+    const report = await privateReport(config, id, receiptToken);
+    if (!report) throw new ApiError("REPORT_NOT_FOUND", "접수증으로 해당 제보를 확인할 수 없습니다.", 404);
+    const updated = { ...report, ...patch() };
+    const temporary = `${filename}.${randomUUID()}.tmp`;
+    await writeFile(temporary, JSON.stringify(updated), { flag: "wx", mode: 0o600 });
+    await rename(temporary, filename);
+    return reportView(updated);
+  });
+  reportUpdates.set(filename, update);
+  try { return await update; }
+  finally { if (reportUpdates.get(filename) === update) reportUpdates.delete(filename); }
+}
+
 export async function updateReportLocation(config, id, receiptToken, location) {
-  const report = await privateReport(config, id, receiptToken);
-  if (!report) throw new ApiError("REPORT_NOT_FOUND", "접수증으로 해당 제보를 확인할 수 없습니다.", 404);
-  if (!validPoint(location) || !["map", "gps"].includes(location.locationSource)) throw new ApiError("INVALID_LOCATION", "국내 현장 위치와 위치 출처를 확인해 주세요.", 400);
-  if (location.locationSource === "gps" && (!Number.isFinite(location.locationAccuracyM) || location.locationAccuracyM < 0 || location.locationAccuracyM > 10_000 || typeof location.locationCapturedAt !== "string" || !Number.isFinite(Date.parse(location.locationCapturedAt)) || Math.abs(Date.now() - Date.parse(location.locationCapturedAt)) > 300_000)) throw new ApiError("INVALID_LOCATION", "최근 5분 이내의 GPS 위치와 정확도를 확인해 주세요.", 400);
-  const updated = { ...report, lat: location.lat, lng: location.lng, locationSource: location.locationSource, locationAccuracyM: location.locationSource === "gps" ? location.locationAccuracyM : null, locationCapturedAt: location.locationSource === "gps" ? location.locationCapturedAt : null, locationStatus: "provided", locationUpdatedAt: new Date().toISOString() };
-  const filename = filePaths(config.reportsDir, id).json, temporary = `${filename}.${randomUUID()}.tmp`;
-  await writeFile(temporary, JSON.stringify(updated), { flag: "wx", mode: 0o600 });
-  await rename(temporary, filename);
-  return reportView(updated);
+  return updatePrivateReport(config, id, receiptToken, () => {
+    if (!validPoint(location) || !["map", "gps"].includes(location.locationSource)) throw new ApiError("INVALID_LOCATION", "국내 현장 위치와 위치 출처를 확인해 주세요.", 400);
+    if (location.locationSource === "gps" && (!Number.isFinite(location.locationAccuracyM) || location.locationAccuracyM < 0 || location.locationAccuracyM > 10_000 || typeof location.locationCapturedAt !== "string" || !Number.isFinite(Date.parse(location.locationCapturedAt)) || Math.abs(Date.now() - Date.parse(location.locationCapturedAt)) > 300_000)) throw new ApiError("INVALID_LOCATION", "최근 5분 이내의 GPS 위치와 정확도를 확인해 주세요.", 400);
+    return { lat: location.lat, lng: location.lng, locationSource: location.locationSource, locationAccuracyM: location.locationSource === "gps" ? location.locationAccuracyM : null, locationCapturedAt: location.locationSource === "gps" ? location.locationCapturedAt : null, locationStatus: "provided", locationUpdatedAt: new Date().toISOString() };
+  });
+}
+
+export async function updateReporterCorrection(config, id, receiptToken, body) {
+  return updatePrivateReport(config, id, receiptToken, () => {
+    const note = typeof body?.note === "string" ? body.note.replace(/\s+/g, " ").trim() : "";
+    if (note.length > 200 || /[\u0000-\u001f]/.test(note)) throw new ApiError("INVALID_CORRECTION", "의견은 200자 이내로 적어 주세요.", 400);
+    const topic = body?.topic === undefined || body.topic === null ? null : validateTopic(body.topic);
+    if (!topic && note.length < 2) throw new ApiError("INVALID_CORRECTION", "맞는 분야를 고르거나 의견을 적어 주세요.", 400);
+    return { reporterCorrection: { topic, note, at: new Date().toISOString() } };
+  });
 }
 
 export async function getReportPhoto(config, id, { allowPrivate = false } = {}) {

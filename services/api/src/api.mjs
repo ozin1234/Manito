@@ -1,10 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
 import { ApiError } from "./errors.mjs";
 import { getStreetTile } from "./tiles.mjs";
-import { getReportPhoto, listReports, getTrackedReport, updateReportLocation } from "./reports.mjs";
+import { getReportPhoto, listReports, getTrackedReport, updateReportLocation, updateReporterCorrection } from "./reports.mjs";
+import { createTransfer, redeemTransfer } from "./transfer.mjs";
 import { assistantStatus, assistantTurn, commitAssistant } from "./assistant.mjs";
 import { adminConfigured, loginAdmin, logoutAdmin, requireAdmin } from "./admin-auth.mjs";
-import { listCases, getCase, updateCase, publicProgress, reporterProgress } from "./management.mjs";
+import { listCases, getCase, updateCase, publicProgress, reporterProgress, purgeTestReports } from "./management.mjs";
 const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };
 const problem = (code, message, status) => json({ version: "1", error: { code, message } }, status);
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers });
@@ -13,6 +14,13 @@ function authorized(request, key) {
   if (!key || key.length < 32) return false;
   const actual = Buffer.from(request.headers.get("authorization") ?? "");
   const expected = Buffer.from(`Bearer ${key}`);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+// Test submissions: only a request carrying the server's KROAD_TEST_KEY is filed as test data (hidden from the default /admin list).
+function testRun(request, key) {
+  if (!key || key.length < 16) return false;
+  const actual = Buffer.from(request.headers.get("x-kroad-test-key") ?? ""), expected = Buffer.from(key);
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
@@ -36,6 +44,7 @@ export async function handle(request, config) {
       if (url.pathname === "/v1/admin/session" && request.method === "GET") return json({ user: actor.user, role: actor.role, expiresAt: actor.expiresAt });
       if (url.pathname === "/v1/admin/logout" && request.method === "POST") return json(await logoutAdmin(request, config));
       if (url.pathname === "/v1/admin/cases" && request.method === "GET") return json(await listCases(config, url));
+      if (url.pathname === "/v1/admin/test-reports/purge" && request.method === "POST") return json(await purgeTestReports(config));
       const adminPhoto = /^\/v1\/admin\/cases\/([0-9a-f-]{36})\/photo$/.exec(url.pathname);
       if (adminPhoto && request.method === "GET") {
         await getCase(config, adminPhoto[1]);
@@ -48,10 +57,23 @@ export async function handle(request, config) {
     }
     if (url.pathname === "/v1/case-progress" && request.method === "GET") return json({ updates: await publicProgress(config), officialSubmissionConnected: false });
 
-    if (url.pathname === "/v1/assistant/status" && request.method === "GET") return json(assistantStatus(config));
-    if (url.pathname === "/v1/assistant/chat" && request.method === "POST") return json(await assistantTurn(await bodyJson(request, 4_300_000), config));
+    if (url.pathname === "/v1/assistant/status" && request.method === "GET") return json({ ...assistantStatus(config), ...(request.headers.has("x-kroad-test-key") ? { testRun: testRun(request, config.testKey) } : {}) });
+    if (url.pathname === "/v1/assistant/chat" && request.method === "POST") {
+      const isTest = testRun(request, config.testKey);
+      if (request.headers.has("x-kroad-test-key") && !isTest) return problem("INVALID_TEST_KEY", "테스트 키를 확인해 주세요. 제보를 접수하지 않았습니다.", 403);
+      const body = await bodyJson(request, 4_300_000);
+      if (isTest && body?.submitToAdmin !== true) return problem("INVALID_TEST_SUBMISSION", "테스트는 관리자 접수 흐름에서만 사용할 수 있습니다.", 400);
+      return json(await assistantTurn(body, isTest ? { ...config, testRun: true } : config));
+    }
     if (url.pathname === "/v1/assistant/commit" && request.method === "POST") return json(await commitAssistant(await bodyJson(request), config), 201);
 
+    const correction = /^\/v1\/reports\/([0-9a-f-]{36})\/correction$/.exec(url.pathname);
+    if (correction && request.method === "PATCH") {
+      const body = await bodyJson(request);
+      return json({ report: await updateReporterCorrection(config, correction[1], body?.receiptToken, body) });
+    }
+    if (url.pathname === "/v1/receipts/transfer" && request.method === "POST") return json(await createTransfer(config, await bodyJson(request, 24_000)), 201);
+    if (url.pathname === "/v1/receipts/redeem" && request.method === "POST") return json(await redeemTransfer(config, await bodyJson(request)));
     const locationUpdate = /^\/v1\/reports\/([0-9a-f-]{36})\/location$/.exec(url.pathname);
     if (locationUpdate && request.method === "PATCH") {
       const body = await bodyJson(request);

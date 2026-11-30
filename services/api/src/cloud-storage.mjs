@@ -42,7 +42,11 @@ export function cloudStorage(db, bucket, lease) {
       }
       const value = JSON.parse(String(data));
       if (value.photoDataUrl) {
-        const imageKey = "private-session-photos/" + createHash("sha256").update(value.photoDataUrl).digest("hex");
+        // Keep test analysis photos under their own session so a purge can remove them
+        // without touching content-addressed photos shared by ordinary sessions.
+        const imageKey = value.test === true && /^[0-9a-f-]{36}$/.test(value.id)
+          ? `files${key.slice(0, key.lastIndexOf("/") + 1)}${value.id}.photo`
+          : "private-session-photos/" + createHash("sha256").update(value.photoDataUrl).digest("hex");
         await bucket.put(imageKey, value.photoDataUrl);
         value._kroadPhotoObject = imageKey; delete value.photoDataUrl;
       }
@@ -67,7 +71,13 @@ export function cloudStorage(db, bucket, lease) {
     },
     async unlink(path) {
       await guard();
-      const result = await db.prepare(`DELETE FROM kroad_records WHERE key=? AND ${guardSql}`).bind(normalize(path), lease, Date.now()).run();
+      const key = normalize(path);
+      if (!key.endsWith(".json") && !key.endsWith(".tmp")) {
+        await bucket.delete("files" + key);
+        await guard();
+        return;
+      }
+      const result = await db.prepare(`DELETE FROM kroad_records WHERE key=? AND ${guardSql}`).bind(key, lease, Date.now()).run();
       if (!result.meta.changes) { await guard(); throw missing(); }
     },
     async stat(path) {

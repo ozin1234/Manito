@@ -11,7 +11,7 @@ async function proxy(request: Request, action: string) {
     if (Number(request.headers.get("content-length") ?? "0") > limit) return NextResponse.json({ error: { code: "REQUEST_TOO_LARGE", message: "사진과 대화의 크기를 줄여 주세요." } }, { status: 413 });
     const body = request.method === "POST" ? await request.text() : undefined;
     if (body && new TextEncoder().encode(body).length > limit) return NextResponse.json({ error: { code: "REQUEST_TOO_LARGE", message: "사진과 대화의 크기를 줄여 주세요." } }, { status: 413 });
-    const response = await fetch(new URL(`/v1/assistant/${action}`, base), { method: request.method, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(100_000), cache: "no-store" });
+    const response = await fetch(new URL(`/v1/assistant/${action}`, base), { method: request.method, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(request.headers.get("x-kroad-test-key") ? { "X-KROAD-Test-Key": request.headers.get("x-kroad-test-key")! } : {}) }, body, signal: AbortSignal.timeout(100_000), cache: "no-store" });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status, headers: { "Cache-Control": "no-store" } });
   } catch {
