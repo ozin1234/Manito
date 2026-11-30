@@ -9,7 +9,7 @@ import "./public-complaints.css";
 import "./neighborhood.css";
 
 export const metadata: Metadata = {
-  title: "K-ROAD | 강원 생활불편·도로·안전재난",
+  title: "K-ROAD | 대한민국 현장안전 AI 플랫폼",
   description: "생활불편·도로·안전재난 공개 민원과 우왓 현장 기록을 함께 확인합니다.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "K-ROAD", statusBarStyle: "black-translucent" },
