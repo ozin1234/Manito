@@ -25,7 +25,11 @@ const worker = {
         },
       };
     }
-    const hosted = env.DB && env.BUCKET;
+    // Local development explicitly starts the file-backed Node API. Preview D1/R2
+    // bindings must not bypass it and silently drop the ML sidecar configuration.
+    // Production always retains the hosted storage path.
+    const localApiProxy = import.meta.env.DEV && Boolean(process.env.KROAD_API_URL);
+    const hosted = env.DB && env.BUCKET && !localApiProxy;
     const execute = Object.assign((input: Request) => hostedRequest(input, env), { publicOrigin: env.KROAD_PUBLIC_ORIGIN || new URL(request.url).origin });
     return runWithConnectorBinding(binding, () => withCloudRequest(hosted ? execute : null, () => {
       const url = new URL(request.url);

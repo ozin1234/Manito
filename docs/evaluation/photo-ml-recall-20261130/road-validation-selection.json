@@ -1,0 +1,103 @@
+{
+  "selectionUses": "same-development-cohort validation precision/FPR-constrained recall only",
+  "externalTestUsedForSelection": false,
+  "manifestSha256": "f0cc0ade0720cd28ad6d75fc9df56518002a02f32d8a1dc0453e7d1628e67cbc",
+  "selectedDirectoryName": "ssd-road-v3",
+  "selectedCandidateId": "9832df44db338e536a92b765391f8d92b0fdfe5826ea13e4d99f3a0d3d90d156",
+  "selectedWeightsSha256": "21d79744440499ee0f98e1f1f6e7b09369b3a161a53774fb6cebd26bba5b508c",
+  "candidates": [
+    {
+      "directoryName": "center-road-v1",
+      "modelId": "c4bec776447cefafdf79539377157b3ec97204f48ddec1b04e32ee25e914f8cf",
+      "weightsSha256": "9da3fcf0a57cbdaa9a3145d95705a67b2cf33a8356d40ca8fec35909273bb8f3",
+      "headType": "center_heatmap",
+      "validation": {
+        "constraintsMet": true,
+        "maximumFalsePositiveRate": 0.1,
+        "metrics": {
+          "accuracy": 0.603515625,
+          "f2": 0.035629453681710214,
+          "falsePositiveRate": 0.0,
+          "fn": 203,
+          "fp": 0,
+          "positiveRate": 0.01171875,
+          "precision": 1.0,
+          "recall": 0.028708133971291867,
+          "samples": 512,
+          "tn": 303,
+          "tp": 6
+        },
+        "minimumPrecision": 0.85,
+        "targetRecall": 0.9,
+        "threshold": 0.7313057780265808
+      },
+      "rank": [
+        1,
+        0.028708133971291867,
+        1.0
+      ]
+    },
+    {
+      "directoryName": "pooled-road-v1",
+      "modelId": "77bb0ca5d4552f6d2477b93635947e3dfaf34eacf67ac7ed480176b60bb3bfa3",
+      "weightsSha256": "bfaed32a1c06290173ca979c8d16b02a0457f1fc194300f471676476b93f50c1",
+      "headType": "pooled_pothole",
+      "validation": {
+        "constraintsMet": true,
+        "maximumFalsePositiveRate": 0.1,
+        "metrics": {
+          "accuracy": 0.6015625,
+          "f2": 0.03558718861209965,
+          "falsePositiveRate": 0.0033003300330033004,
+          "fn": 203,
+          "fp": 1,
+          "positiveRate": 0.013671875,
+          "precision": 0.8571428571428571,
+          "recall": 0.028708133971291867,
+          "samples": 512,
+          "tn": 302,
+          "tp": 6
+        },
+        "minimumPrecision": 0.85,
+        "targetRecall": 0.9,
+        "threshold": 0.7402935157258832
+      },
+      "rank": [
+        1,
+        0.028708133971291867,
+        0.8571428571428571
+      ]
+    },
+    {
+      "directoryName": "ssd-road-v3",
+      "modelId": "9832df44db338e536a92b765391f8d92b0fdfe5826ea13e4d99f3a0d3d90d156",
+      "weightsSha256": "21d79744440499ee0f98e1f1f6e7b09369b3a161a53774fb6cebd26bba5b508c",
+      "headType": "ssdlite_pothole",
+      "validation": {
+        "constraintsMet": true,
+        "maximumFalsePositiveRate": 0.1,
+        "metrics": {
+          "accuracy": 0.607421875,
+          "f2": 0.05319148936170213,
+          "falsePositiveRate": 0.0033003300330033004,
+          "fn": 200,
+          "fp": 1,
+          "positiveRate": 0.01953125,
+          "precision": 0.9,
+          "recall": 0.0430622009569378,
+          "samples": 512,
+          "tn": 302,
+          "tp": 9
+        },
+        "minimumPrecision": 0.85,
+        "targetRecall": 0.9,
+        "threshold": 0.24270738661289215
+      },
+      "rank": [
+        1,
+        0.0430622009569378,
+        0.9
+      ]
+    }
+  ]
+}

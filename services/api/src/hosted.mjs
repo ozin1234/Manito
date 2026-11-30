@@ -32,6 +32,8 @@ export async function hostedRequest(request, env) {
     return await withStorage(cloudStorage(env.DB, env.BUCKET, lease), () => handle(new Request(request, { headers }), {
       key: env.KROAD_API_KEY, reportsDir: "/kroad", geminiApiKey: env.GEMINI_API_KEY,
       uwatModel: env.UWAT_MODEL || DEFAULT_UWAT_MODEL,
+      photoMlMode: env.KROAD_PHOTO_ML_MODE, photoMlUrl: env.KROAD_PHOTO_ML_URL,
+      photoMlToken: env.KROAD_PHOTO_ML_TOKEN, photoMlTimeoutMs: env.KROAD_PHOTO_ML_TIMEOUT_MS,
       adminUsername: env.KROAD_ADMIN_USERNAME, adminPasswordHash: env.KROAD_ADMIN_PASSWORD_HASH, adminSessionSecret: env.KROAD_ADMIN_SESSION_SECRET,
       publicOrigin: env.KROAD_PUBLIC_ORIGIN,
     }));

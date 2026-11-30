@@ -1,0 +1,541 @@
+{
+  "scope": "Public Brazilian road-image pilot; local shadow integration only",
+  "model": {
+    "acceptance": {
+      "enabled": true,
+      "margin": 0.15,
+      "minimumAcceptedValidation": 10,
+      "targetValidationPrecision": 0.9,
+      "threshold": 0.75
+    },
+    "assistEligible": false,
+    "classes": [
+      "pothole",
+      "road_damage"
+    ],
+    "createdAt": "2026-11-26T04:58:22.343029+00:00",
+    "datasetKind": "public_pilot",
+    "evaluation": {
+      "test": {
+        "accepted": 18,
+        "acceptedPrecision": 0.9444444444444444,
+        "accuracy": 0.7457264957264957,
+        "confusionMatrix": [
+          [
+            20,
+            99
+          ],
+          [
+            20,
+            329
+          ]
+        ],
+        "coverage": 0.038461538461538464,
+        "macroF1": 0.549209586945436,
+        "majorityBaseline": {
+          "accepted": 0,
+          "acceptedPrecision": null,
+          "accuracy": 0.7457264957264957,
+          "confusionMatrix": [
+            [
+              0,
+              119
+            ],
+            [
+              0,
+              349
+            ]
+          ],
+          "coverage": 0,
+          "macroF1": 0.42717258261933905,
+          "normalFalsePositiveRate": null,
+          "perClass": {
+            "accuracy": 0.7457264957264957,
+            "macro avg": {
+              "f1-score": 0.42717258261933905,
+              "precision": 0.37286324786324787,
+              "recall": 0.5,
+              "support": 468
+            },
+            "pothole": {
+              "f1-score": 0,
+              "precision": 0,
+              "recall": 0,
+              "support": 119
+            },
+            "road_damage": {
+              "f1-score": 0.8543451652386781,
+              "precision": 0.7457264957264957,
+              "recall": 1,
+              "support": 349
+            },
+            "weighted avg": {
+              "f1-score": 0.6371078262143134,
+              "precision": 0.5561080064285192,
+              "recall": 0.7457264957264957,
+              "support": 468
+            }
+          },
+          "samples": 468
+        },
+        "normalFalsePositiveRate": null,
+        "perClass": {
+          "accuracy": 0.7457264957264957,
+          "macro avg": {
+            "f1-score": 0.549209586945436,
+            "precision": 0.6343457943925234,
+            "recall": 0.5553803183164383,
+            "support": 468
+          },
+          "pothole": {
+            "f1-score": 0.25157232704402516,
+            "precision": 0.5,
+            "recall": 0.16806722689075632,
+            "support": 119
+          },
+          "road_damage": {
+            "f1-score": 0.8468468468468469,
+            "precision": 0.7686915887850467,
+            "recall": 0.9426934097421203,
+            "support": 349
+          },
+          "weighted avg": {
+            "f1-score": 0.695484308691856,
+            "precision": 0.7003704369358574,
+            "recall": 0.7457264957264957,
+            "support": 468
+          }
+        },
+        "samples": 468
+      },
+      "validation": {
+        "accepted": 21,
+        "acceptedPrecision": 0.9047619047619048,
+        "accuracy": 0.6591422121896162,
+        "confusionMatrix": [
+          [
+            54,
+            58
+          ],
+          [
+            93,
+            238
+          ]
+        ],
+        "coverage": 0.04740406320541761,
+        "macroF1": 0.5880795354479565,
+        "majorityBaseline": {
+          "accepted": 0,
+          "acceptedPrecision": null,
+          "accuracy": 0.7471783295711061,
+          "confusionMatrix": [
+            [
+              0,
+              112
+            ],
+            [
+              0,
+              331
+            ]
+          ],
+          "coverage": 0,
+          "macroF1": 0.42764857881136953,
+          "normalFalsePositiveRate": null,
+          "perClass": {
+            "accuracy": 0.7471783295711061,
+            "macro avg": {
+              "f1-score": 0.42764857881136953,
+              "precision": 0.37358916478555304,
+              "recall": 0.5,
+              "support": 443
+            },
+            "pothole": {
+              "f1-score": 0,
+              "precision": 0,
+              "recall": 0,
+              "support": 112
+            },
+            "road_damage": {
+              "f1-score": 0.8552971576227391,
+              "precision": 0.7471783295711061,
+              "recall": 1,
+              "support": 331
+            },
+            "weighted avg": {
+              "f1-score": 0.6390595015194732,
+              "precision": 0.5582754561806684,
+              "recall": 0.7471783295711061,
+              "support": 443
+            }
+          },
+          "samples": 443
+        },
+        "normalFalsePositiveRate": null,
+        "perClass": {
+          "accuracy": 0.6591422121896162,
+          "macro avg": {
+            "f1-score": 0.5880795354479565,
+            "precision": 0.5857004964147822,
+            "recall": 0.600588044885628,
+            "support": 443
+          },
+          "pothole": {
+            "f1-score": 0.416988416988417,
+            "precision": 0.3673469387755102,
+            "recall": 0.48214285714285715,
+            "support": 112
+          },
+          "road_damage": {
+            "f1-score": 0.759170653907496,
+            "precision": 0.8040540540540541,
+            "recall": 0.7190332326283988,
+            "support": 331
+          },
+          "weighted avg": {
+            "f1-score": 0.6726595691785189,
+            "precision": 0.6936450316811491,
+            "recall": 0.6591422121896162,
+            "support": 443
+          }
+        },
+        "samples": 443
+      }
+    },
+    "extractor": "mobilenet_v3_small.imagenet1k_v1.letterbox224.v1",
+    "headSha256": "252fb9fb30fd8b1bcc01c32826e80e99f4e5457fa92b8500ecde24cd1a441c56",
+    "headType": "rbf_svm",
+    "limitations": [
+      "One primary image label, not object detection or incident severity.",
+      "Class scores are not calibrated safety probabilities.",
+      "Public/synthetic data never qualifies for assist mode.",
+      "Dataset/label/incident review and independent target-domain evaluation remain necessary."
+    ],
+    "manifestSha256": "776bc23146c6de36696a21abbf7f097582f7676f064271ff214362e551bca3b0",
+    "modelId": "48d1f5979b8d14683b2825c3ef0b13be5e8cb7bdcb2c374314ee82e23e833407",
+    "protocol": "kroad-photo-classifier/v1",
+    "training": {
+      "C": 10,
+      "backboneTrained": false,
+      "counts": {
+        "test": {
+          "pothole": 119,
+          "road_damage": 349
+        },
+        "train": {
+          "pothole": 333,
+          "road_damage": 981
+        },
+        "validation": {
+          "pothole": 112,
+          "road_damage": 331
+        }
+      },
+      "headType": "rbf_svm",
+      "incidents": {
+        "test": 6,
+        "train": 16,
+        "validation": 6
+      },
+      "method": "frozen MobileNetV3 Small + train-only standardization + validation-selected classifier",
+      "python": "3.10.7",
+      "scikitLearn": "1.7.2",
+      "seed": 42,
+      "selection": [
+        {
+          "C": 0.01,
+          "head": "linear",
+          "validationMacroF1": 0.44344459879065207
+        },
+        {
+          "C": 0.1,
+          "head": "linear",
+          "validationMacroF1": 0.4878452693413323
+        },
+        {
+          "C": 1,
+          "head": "linear",
+          "validationMacroF1": 0.5301780767708746
+        },
+        {
+          "C": 0.1,
+          "head": "rbf_svm",
+          "validationMacroF1": 0.38980716253443526
+        },
+        {
+          "C": 1,
+          "head": "rbf_svm",
+          "validationMacroF1": 0.5123124167101223
+        },
+        {
+          "C": 10,
+          "head": "rbf_svm",
+          "validationMacroF1": 0.5880795354479565
+        }
+      ]
+    }
+  },
+  "data": {
+    "dataset": "Cracks and Potholes in Road Images",
+    "authors": "Bianka T. Passos; Mateus J. Cassaniga; Anita M. R. Fernandes; Katya B. Medeiros; Eros Comunello",
+    "doi": "10.17632/t576ydh9v8.4",
+    "repository": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset",
+    "commit": "1f200541d2e88596fb9dcd91f4262c1ac5f6202e",
+    "license": "MIT (authors' repository)",
+    "archiveSha256": "5f930ceaef5e88fe856371419e1ea0a264eae250ada4ae0a841a099800c8d4ad",
+    "originalPhotos": 2235,
+    "selectedPhotos": 2225,
+    "splitPolicy": "Capture route groups, seed 42/43; label-count balancing before training, approximately 60/20/20; cross-split dHash<=3 removed",
+    "counts": {
+      "train": {
+        "pothole": 333,
+        "road_damage": 981
+      },
+      "validation": {
+        "road_damage": 331,
+        "pothole": 112
+      },
+      "test": {
+        "pothole": 119,
+        "road_damage": 349
+      }
+    },
+    "captureGroups": {
+      "train": 16,
+      "validation": 6,
+      "test": 6
+    },
+    "limitations": [
+      "Brazilian survey vehicle road images, not Korean resident photos.",
+      "Masks were annotated by the publisher; K-ROAD has not individually reviewed every image.",
+      "No-pothole/no-crack mask does not establish an issue-free scene.",
+      "No public-pilot model is eligible for assist mode."
+    ]
+  },
+  "excludedReasons": {
+    "no_annotated_defect_is_not_a_verified_normal_scene": 2,
+    "duplicate_bytes": 1,
+    "cross_split_near_duplicate": 7
+  },
+  "runtime": {
+    "checkedAt": "2026-11-26T05:03:45.039Z",
+    "healthStatus": 200,
+    "unauthorizedStatus": 401,
+    "health": {
+      "protocol": "kroad-photo-classifier/v1",
+      "modelId": "48d1f5979b8d14683b2825c3ef0b13be5e8cb7bdcb2c374314ee82e23e833407",
+      "datasetKind": "public_pilot",
+      "assistEligible": false
+    },
+    "api": {
+      "configured": true,
+      "model": "gemini-3.5-flash-lite",
+      "photoClassifier": {
+        "mode": "shadow",
+        "configured": true
+      }
+    },
+    "webStatus": 200,
+    "photoPredictions": [
+      {
+        "id": "1051464_DF_020_020BDF0070_01099",
+        "expected": "pothole",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 181
+      },
+      {
+        "id": "1051465_DF_020_020BDF0070_01101",
+        "expected": "pothole",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 24
+      },
+      {
+        "id": "1051753_DF_020_020BDF0070_01649",
+        "expected": "pothole",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 23
+      },
+      {
+        "id": "1051763_DF_020_020BDF0070_01670",
+        "expected": "pothole",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 26
+      },
+      {
+        "id": "1051764_DF_020_020BDF0070_01672",
+        "expected": "pothole",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 26
+      },
+      {
+        "id": "1051765_DF_020_020BDF0070_01674",
+        "expected": "pothole",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 26
+      },
+      {
+        "id": "1051484_DF_020_020BDF0070_01140",
+        "expected": "road_damage",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 24
+      },
+      {
+        "id": "1051762_DF_020_020BDF0070_01668",
+        "expected": "road_damage",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 24
+      },
+      {
+        "id": "1052120_DF_020_020BDF0070_02437",
+        "expected": "road_damage",
+        "status": 200,
+        "predicted": "pothole",
+        "abstained": true,
+        "durationMs": 25
+      },
+      {
+        "id": "1052121_DF_020_020BDF0070_02438",
+        "expected": "road_damage",
+        "status": 200,
+        "predicted": "pothole",
+        "abstained": true,
+        "durationMs": 23
+      },
+      {
+        "id": "1052123_DF_020_020BDF0070_02442",
+        "expected": "road_damage",
+        "status": 200,
+        "predicted": "pothole",
+        "abstained": true,
+        "durationMs": 22
+      },
+      {
+        "id": "1053801_DF_020_020BDF0070_05925",
+        "expected": "road_damage",
+        "status": 200,
+        "predicted": "road_damage",
+        "abstained": true,
+        "durationMs": 22
+      }
+    ],
+    "realGeminiFlows": [
+      {
+        "id": "1051464_DF_020_020BDF0070_01099",
+        "httpStatus": 503,
+        "phase": null,
+        "issueType": null,
+        "ready": null,
+        "questionOptions": 0,
+        "privateIntake": false,
+        "ml": null,
+        "errorCode": "AI_UNAVAILABLE",
+        "durationMs": 19475
+      },
+      {
+        "id": "1051484_DF_020_020BDF0070_01140",
+        "httpStatus": 200,
+        "phase": "conversation",
+        "issueType": "none",
+        "ready": false,
+        "questionOptions": 0,
+        "privateIntake": false,
+        "ml": {
+          "status": "predicted",
+          "mode": "shadow",
+          "modelId": "48d1f5979b8d14683b2825c3ef0b13be5e8cb7bdcb2c374314ee82e23e833407",
+          "usedInPrompt": false
+        },
+        "errorCode": null,
+        "durationMs": 9371
+      }
+    ],
+    "notes": [
+      "Real CPU image inference on held-out public photos; no synthetic CNN features.",
+      "Real Gemini + RAG + ML shadow calls use isolated local QA storage, not the operating site.",
+      "No phone camera/GPS or Korean field accuracy claim."
+    ],
+    "webProxy": {
+      "httpStatus": 200,
+      "model": "gemini-3.5-flash-lite",
+      "photoClassifier": {
+        "mode": "shadow",
+        "configured": true
+      }
+    }
+  },
+  "clearCase": {
+    "publicSampleId": "1094047_DF_251_251BDF0052_02839",
+    "httpStatus": 200,
+    "phase": "needs_clarification",
+    "issueType": "pothole",
+    "ready": false,
+    "questionOptions": 4,
+    "storedPrivate": false,
+    "classification": {
+      "status": "predicted",
+      "usedInPrompt": false,
+      "modelId": "48d1f5979b8d14683b2825c3ef0b13be5e8cb7bdcb2c374314ee82e23e833407"
+    },
+    "errorCode": null,
+    "purpose": "Clear-case end-to-end integration check, not an accuracy sample; isolated local storage only"
+  },
+  "simulatedSelectionFlow": {
+    "steps": [
+      {
+        "status": 200,
+        "phase": "needs_clarification",
+        "issueType": "pothole",
+        "options": [
+          "실제로 깊게 파인 포트홀이 맞다",
+          "단순한 노면 균열 또는 자국이다",
+          "그림자나 물웅덩이여서 파손이 아니다",
+          "확인 불가"
+        ]
+      },
+      {
+        "status": 200,
+        "phase": "submitted",
+        "issueType": "pothole",
+        "selectionLabel": "실제로 깊게 파인 포트홀이 맞다",
+        "errorCode": null
+      }
+    ],
+    "selectionSimulated": true,
+    "storedPrivate": true,
+    "receiptTracked": true,
+    "purpose": "Real Gemini, RAG and CNN; simulated button response in isolated local QA, not a real incident or an accuracy benchmark"
+  },
+  "automatedChecks": {
+    "nodeTestsPassed": 84,
+    "pythonTestsPassed": 16,
+    "repositoryScan": "passed",
+    "workerBuild": "passed with existing bundler warnings",
+    "typescript": "passed",
+    "githubCiExecuted": false,
+    "builtArtifactsSecretValueScan": {
+      "passed": true,
+      "files": 92
+    }
+  },
+  "notVerified": [
+    "Korean resident-photo accuracy",
+    "all 12 issue types and verified normal scenes",
+    "phone camera/GPS/notification sound",
+    "production ML deployment"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-11-30T05:24:01.878Z",
+  "compiledSecretScan": {
+    "files": 92,
+    "configuredSecretValues": 5,
+    "hits": []
+  },
+  "webStatus": 200,
+  "proxyStatus": 200,
+  "assistantConfigured": true,
+  "photoClassifier": {
+    "mode": "shadow",
+    "configured": true
+  },
+  "health": {
+    "protocol": "kroad-photo-classifier/v1",
+    "modelId": "68f27fbd2a8524d50dd9a1e40b3e33dc57b7d56ae7fe4903fdfee1349e4c5b7a",
+    "datasetKind": "public_pilot",
+    "assistEligible": false,
+    "trainedIssues": [
+      "flooding",
+      "pothole",
+      "road_damage",
+      "trash_pile",
+      "trash_scattered"
+    ],
+    "pendingIssues": [
+      "facility_damage",
+      "ice_risk",
+      "road_obstruction",
+      "rockfall",
+      "safety_facility",
+      "streetlight_fault",
+      "vehicle_incident"
+    ]
+  }
+}
