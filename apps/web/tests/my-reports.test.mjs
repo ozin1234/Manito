@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readMyReports, rememberMyReport, myReportProgress, trackMyReports, myReportPins, setMyReportLocation } from "../lib/my-reports.ts";
+import { readMyReports, rememberMyReport, myReportProgress, trackMyReports, myReportPins, setMyReportLocation, myReportPage, myReportPageForId } from "../lib/my-reports.ts";
 const report = { id: "11111111-1111-4111-8111-111111111111", title: "확인한 보행로 파손", topic: "road", category: "danger", createdAt: "2026-11-25T00:00:00+09:00" };
 test("only a saved receipt enters my list and it survives serialization without duplicating", () => {
   assert.deepEqual(readMyReports(null), []);
@@ -47,4 +47,21 @@ test("resolution display follows public management status and closed does not im
   assert.equal(myReportProgress({ ...update, status: "resolved" }).tone, "resolved");
   assert.notEqual(myReportProgress({ ...update, status: "closed" }).tone, "resolved");
   assert.match(myReportProgress({ ...update, status: "closed" }).resolution, /별도 확인/);
+});
+
+test("my receipts paginate newest first in groups of five without losing older receipts", () => {
+  const rows = Array.from({ length: 12 }, (_, index) => ({ ...report, id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, createdAt: new Date(Date.UTC(2026, 10, index + 1)).toISOString() }));
+  const first = myReportPage(rows), second = myReportPage(rows, 2), last = myReportPage(rows, 99);
+  assert.equal(first.receipts.length, 5); assert.equal(second.receipts.length, 5); assert.equal(last.receipts.length, 2); assert.equal(last.page, 3);
+  assert.equal(first.receipts[0].id, rows[11].id); assert.equal(rows[0].id, "00000000-0000-4000-8000-000000000000", "input order is preserved");
+  assert.equal(new Set([...first.receipts, ...second.receipts, ...last.receipts].map((row) => row.id)).size, 12);
+  assert.equal(myReportPageForId(rows, rows[0].id), 3); assert.equal(myReportPage(rows, -1).page, 1); assert.equal(myReportPage([], 20).page, 1);
+});
+test("refreshing a displayed receipt page sends only its five tokens and accepts cancellation", async () => {
+  const original = globalThis.fetch, controller = new AbortController();
+  const rows = Array.from({ length: 12 }, (_, index) => ({ ...report, id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, receiptToken: "x".repeat(43), createdAt: new Date(Date.UTC(2026, 10, index + 1)).toISOString() }));
+  let requests = 0;
+  globalThis.fetch = async (url, options) => { requests++; assert.equal(url, "/api/v1/reports/tracking"); assert.deepEqual(JSON.parse(options.body).receipts.map((row) => row.id), myReportPage(rows, 2).receipts.map((row) => row.id)); assert.equal(options.signal.aborted, false); controller.abort(); assert.equal(options.signal.aborted, true); return Response.json({ reports: [], unavailable: [] }); };
+  try { const result = await trackMyReports(myReportPage(rows, 2).receipts, controller.signal); assert.equal(result.receipts.length, 5); assert.equal(requests, 1); assert.equal(rows.length, 12); }
+  finally { globalThis.fetch = original; }
 });

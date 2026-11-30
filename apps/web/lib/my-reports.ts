@@ -4,8 +4,19 @@ import type { UwatLocation } from "./uwat-types";
 import { hasReportLocation } from "./report-location.ts";
 
 export const MY_REPORTS_KEY = "kroad-my-reports-v1";
+export const MY_REPORTS_PAGE_SIZE = 5;
 export type MyReportReceipt = Pick<SubmittedReport, "id" | "title" | "topic" | "category" | "createdAt"> & Partial<Pick<SubmittedReport, "receiptToken" | "submission" | "summary" | "description" | "issueType" | "locationStatus" | "assistant" | "lat" | "lng" | "locationSource" | "locationAccuracyM" | "locationCapturedAt">>;
 export type MyReportPin = Pick<MyReportReceipt, "id" | "title" | "topic" | "category" | "locationAccuracyM" | "locationSource"> & { lat: number; lng: number };
+export function myReportPage(receipts: MyReportReceipt[], requestedPage = 1) {
+  const sorted = [...receipts].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.id.localeCompare(b.id));
+  const totalPages = Math.max(1, Math.ceil(sorted.length / MY_REPORTS_PAGE_SIZE));
+  const page = Math.min(totalPages, Math.max(1, Number.isFinite(requestedPage) ? Math.floor(requestedPage) : 1));
+  return { page, totalPages, receipts: sorted.slice((page - 1) * MY_REPORTS_PAGE_SIZE, page * MY_REPORTS_PAGE_SIZE) };
+}
+export function myReportPageForId(receipts: MyReportReceipt[], id: string) {
+  const sorted = [...receipts].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.id.localeCompare(b.id));
+  return Math.max(1, Math.floor(sorted.findIndex((item) => item.id === id) / MY_REPORTS_PAGE_SIZE) + 1);
+}
 export function readMyReports(raw: string | null): MyReportReceipt[] {
   try {
     const rows: unknown = JSON.parse(raw ?? "[]"); if (!Array.isArray(rows)) return [];
@@ -45,11 +56,11 @@ export async function setMyReportLocation(receipt: MyReportReceipt, location: Uw
   if (!saved || !hasReportLocation(saved)) throw new Error("저장한 현장 위치를 확인하지 못했습니다.");
   return saved;
 }
-export async function trackMyReports(receipts: MyReportReceipt[]) {
+export async function trackMyReports(receipts: MyReportReceipt[], signal?: AbortSignal) {
   const own = receipts.filter((item) => item.receiptToken), reports = new Map<string, MyReportReceipt>(), updates: PublicCaseUpdate[] = [], unavailable: string[] = [];
   for (let offset = 0; offset < own.length; offset += 100) {
     const chunk = own.slice(offset, offset + 100);
-    const response = await fetch("/api/v1/reports/tracking", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify({ receipts: chunk.map(({ id, receiptToken }) => ({ id, receiptToken })) }) });
+    const response = await fetch("/api/v1/reports/tracking", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000), body: JSON.stringify({ receipts: chunk.map(({ id, receiptToken }) => ({ id, receiptToken })) }) });
     const data = await response.json() as { reports: Array<{ report: SubmittedReport; progress: PublicCaseUpdate }>; unavailable: string[]; error?: { message?: string } };
     if (!response.ok || !Array.isArray(data.reports) || !Array.isArray(data.unavailable)) throw new Error(data.error?.message ?? "제보 현황을 확인하지 못했습니다.");
     for (const value of data.reports) {

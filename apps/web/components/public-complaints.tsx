@@ -10,7 +10,7 @@ import type { MappedComplaint } from "@/lib/complaint-map";
 
 const feed = data as PublicComplaintFeed;
 export function PublicComplaintTools({ region, query, onRegionChange, onQueryChange }: { region: string; query: string; onRegionChange: (value: string) => void; onQueryChange: (value: string) => void }) {
-  return <div className="kr-public-tools"><label className="kr-region-select"><span className="sr-only">공개 민원 지역</span><select value={region} onChange={(event) => onRegionChange(event.target.value)}><option value="all">지역 전체</option>{feed.coverage.map((value) => <option key={value}>{value}</option>)}</select><ChevronDown size={16} aria-hidden="true"/></label><label className="kr-public-search"><Search size={19}/><input aria-label="공개 민원 검색" placeholder="민원 제목이나 지역 검색" value={query} onChange={(event) => onQueryChange(event.target.value)}/></label></div>;
+  return <div className="kr-public-tools"><label className="kr-region-select"><span className="sr-only">지도에서 볼 지역</span><select value={region} onChange={(event) => onRegionChange(event.target.value)}><option value="all">지역 전체</option>{feed.coverage.map((value) => <option key={value}>{value}</option>)}</select><ChevronDown size={16} aria-hidden="true"/></label><label className="kr-public-search"><Search size={19}/><input aria-label="민원 제목·동네·장소 검색" placeholder="민원 제목·동네·장소 검색" value={query} onChange={(event) => onQueryChange(event.target.value)}/></label></div>;
 }
 export function PublicComplaints({ topic, region = "all", query = "", mapped = [], onSelectLocation }: { topic: ReportTopic; region?: string; query?: string; mapped?: MappedComplaint[]; onSelectLocation?: (value: MappedComplaint) => void }) {
   const [limit, setLimit] = useState(4);
