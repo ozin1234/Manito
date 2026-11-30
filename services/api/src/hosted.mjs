@@ -19,8 +19,8 @@ export async function hostedRequest(request, env) {
   let lease;
   try {
     if (write) {
-      const kind = url.pathname === "/v1/admin/login" ? "login" : url.pathname === "/v1/assistant/chat" ? "analysis" : "write";
-      if (await limited(env.DB, kind, kind === "login" ? 8 : kind === "analysis" ? 30 : 120)) return problem("REQUEST_LIMIT", "요청이 많습니다. 잠시 후 다시 시도해 주세요.", 429);
+      const kind = url.pathname === "/v1/admin/login" ? "login" : url.pathname === "/v1/assistant/chat" ? "analysis" : url.pathname === "/v1/receipts/redeem" ? "redeem" : "write";
+      if (await limited(env.DB, kind, kind === "login" ? 8 : kind === "redeem" ? 20 : kind === "analysis" ? 30 : 120)) return problem("REQUEST_LIMIT", "요청이 많습니다. 잠시 후 다시 시도해 주세요.", 429);
       if (url.pathname !== "/v1/reports/tracking") {
       lease = randomUUID();
       const now = Date.now();
@@ -35,7 +35,7 @@ export async function hostedRequest(request, env) {
       photoMlMode: env.KROAD_PHOTO_ML_MODE, photoMlUrl: env.KROAD_PHOTO_ML_URL,
       photoMlToken: env.KROAD_PHOTO_ML_TOKEN, photoMlTimeoutMs: env.KROAD_PHOTO_ML_TIMEOUT_MS,
       adminUsername: env.KROAD_ADMIN_USERNAME, adminPasswordHash: env.KROAD_ADMIN_PASSWORD_HASH, adminSessionSecret: env.KROAD_ADMIN_SESSION_SECRET,
-      publicOrigin: env.KROAD_PUBLIC_ORIGIN,
+      publicOrigin: env.KROAD_PUBLIC_ORIGIN, testKey: env.KROAD_TEST_KEY,
     }));
   } catch { return problem("CLOUD_STORAGE_UNAVAILABLE", "운영 저장소 요청을 완료하지 못했습니다. 입력은 유지됩니다.", 503); }
   finally { if (lease) await env.DB.prepare("DELETE FROM kroad_leases WHERE name='writer' AND owner=?").bind(lease).run().catch(() => {}); }

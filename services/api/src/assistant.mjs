@@ -174,7 +174,7 @@ async function submitToAdmin(session, config) {
   session.phase = "submitting"; session.updatedAt = new Date().toISOString();
   await saveSession(config, session);
   const analysis = session.analysis;
-  const report = await createReport({ topic: validateTopic(analysis.suggestedTopic), category: analysis.category, description: analysis.description, ...session.location, photoDataUrl: session.photoDataUrl }, config, { reportId: session.id, submissionTarget: "kroad_admin", receiptHash: receiptDigest(session.receiptToken), clarified: Boolean(session.answers?.length), issueType: analysis.issueType, title: analysis.title, summary: analysis.summary, model: session.model, sources: session.sources, reason: analysis.reason, answers: session.answers ?? [], confirmedAt: new Date().toISOString() });
+  const report = await createReport({ topic: validateTopic(analysis.suggestedTopic), category: analysis.category, description: analysis.description, ...session.location, photoDataUrl: session.photoDataUrl }, config, { reportId: session.id, submissionTarget: "kroad_admin", receiptHash: receiptDigest(session.receiptToken), clarified: Boolean(session.answers?.length), issueType: analysis.issueType, title: analysis.title, summary: analysis.summary, model: session.model, sources: session.sources, reason: analysis.reason, answers: session.answers ?? [], confirmedAt: new Date().toISOString(), test: session.test === true });
   session.report = { ...report, receiptToken: session.receiptToken }; session.reportId = report.id;
   session.phase = "submitted"; session.question = null; session.confirmationToken = null; session.photoDataUrl = null; session.updatedAt = new Date().toISOString();
   await saveSession(config, session);
@@ -207,12 +207,13 @@ export async function assistantTurn(body, config) {
       try { session = await loadSession(config, id); }
       catch (error) { if (body.sessionId || error.code !== "SESSION_NOT_FOUND") throw error; }
     }
-    session ??= { id, topic: validateTopic(body.topic), analysisMode: "photo_only", revision: 0, messages: [], photoDataUrl: null, location: null, autoSubmit: body.submitToAdmin === true, ...(body.submitToAdmin ? { requestTokenHash: receiptDigest(body.requestToken) } : {}), answers: [] };
+    session ??= { id, topic: validateTopic(body.topic), analysisMode: "photo_only", revision: 0, messages: [], photoDataUrl: null, location: null, autoSubmit: body.submitToAdmin === true, ...(config.testRun === true ? { test: true } : {}), ...(body.submitToAdmin ? { requestTokenHash: receiptDigest(body.requestToken) } : {}), answers: [] };
     if (session.autoSubmit) {
       const actual = Buffer.from(typeof body.requestToken === "string" ? receiptDigest(body.requestToken) : ""), expected = Buffer.from(session.requestTokenHash ?? "");
       if (!expected.length || expected.length !== actual.length || !timingSafeEqual(expected, actual)) failure("SUBMISSION_UNAUTHORIZED", "이 사진 요청을 이어갈 확인 정보가 필요합니다.", 403);
       if (body.photoDataUrl !== undefined && (typeof body.photoDataUrl !== "string" || !parsePhoto(body.photoDataUrl))) failure("INVALID_IMAGE", "사진 데이터를 확인해 주세요.");
     }
+    if (Boolean(session.test) !== (config.testRun === true)) failure("TEST_MODE_CHANGED", "현재 테스트 모드와 사진 요청이 다릅니다. 새 사진 요청을 시작해 주세요.", 409);
     if (session.analysisMode !== "photo_only") failure("SESSION_MODE_CHANGED", "사진 분석 방식이 바뀌었습니다. 사진을 다시 올려 새로 확인해 주세요.", 409);
     session.topic ??= "road";
     if (body.topic !== undefined && body.topic !== session.topic) failure("SESSION_TOPIC_MISMATCH", "분야를 바꾸면 해당 분야의 새 대화로 시작해 주세요.", 409);

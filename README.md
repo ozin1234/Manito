@@ -8,6 +8,10 @@
 
 웹과 API는 Sites의 Cloudflare Workers에 함께 배포되어 있습니다. GitHub Actions의 `Repository checks`는 코드 검사·테스트·빌드를 수행하며, 운영 배포는 별도로 진행합니다. 저장소 About의 Website와 Deployments의 `production`에서도 운영 주소를 확인할 수 있습니다. 아래 로컬 실행 주소는 개발용입니다.
 
+## 디자인 화면
+
+홈은 `/k-road.html`로 열립니다. 기존 React 화면은 `/classic`에서 사용할 수 있습니다. 디자인과 동작을 수정한 뒤 웹 폴더에서 `pnpm run build:k-road`로 HTML을 갱신하세요. [디자인 소스와 빌드 방법](apps/web/k-road/README.md)
+
 ## 현재 구현 방식
 
 1. 사진 AI 분석과 관리자 접수에 먼저 동의합니다. 현장 사진을 선택하면 브라우저에서 크기를 줄이고 EXIF 위치 정보를 제거합니다. 설명 입력·마이크·음성 읽기 없이 사진만 서버로 보냅니다.
