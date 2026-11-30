@@ -20,3 +20,5 @@ node scripts/start-kroad.mjs --check-only
 학습한 모델은 `.local/photo-ml/models/kroad-civic-v1`에 들어 있다. GitHub 소스에는 대용량 가중치가 없으므로 소스 ZIP만 받아 실행하면 모델을 별도 설치해야 한다. 학습 유형·수치·검증 한계는 [세 범주 ML](PHOTO_ML_CATEGORIES.md)과 [검증 기록](PHOTO_ML_VALIDATION_20261130.md)을 확인한다. 새 모델은 성능 기준 미통과로 shadow 비교 상태다.
 
 `127.0.0.1` 주소는 실행한 PC에서만 열린다. 이 패키지를 main에 병합하는 것과 운영 서버에 Python 모델을 배포하는 것은 별도다. 운영에서는 인증·HTTPS Python 서버와 별도 설정이 필요하다. 이 PC 주소를 휴대폰으로 보내도 연결되지 않으며 휴대폰용 HTTPS 배포가 필요하다.
+
+GitHub CI도 지원 범위의 Python 3.11로 고정한다. runner 기본 Python 3.14에서 고정한 SciPy를 소스 빌드하려다 OpenBLAS가 없어 실패한 것을 확인해 수정했다. 이후 CI에서는 사전 빌드 wheel로 설치하며 실제 ML 검사를 생략하지 않는다.
