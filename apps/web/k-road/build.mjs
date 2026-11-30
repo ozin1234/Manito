@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { browserMobileHelpers } from "./mobile-helpers.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, "..");
@@ -19,6 +20,7 @@ const { default: postcss } = await import(pathToFileURL(createRequire(twPostcss)
 
 let html = read(join(HERE, "design.html"));
 let app = read(join(HERE, "app.js"));
+app = app.replace('__MOBILE_REPORT_HELPERS__', browserMobileHelpers);
 const count = (s, part) => s.split(part).length - 1;
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
 // Replace every occurrence of `old`, which must occur exactly `n` times.
@@ -49,7 +51,7 @@ common = all(common, "<span>${esc(msg)}</span>",
 common = all(common, "      ov.classList.remove('hidden');\n",
   "      if (ov.classList.contains('hidden')) modalReturn = document.activeElement;\n      ov.classList.remove('hidden');\n      modalFocus(true);\n");
 common = all(common, "      document.getElementById('modalPanel').innerHTML = '';\n",
-  "      document.getElementById('modalPanel').innerHTML = '';\n      modalFocus(false);\n");
+  "      closeReportCamera();\n      document.getElementById('modalPanel').innerHTML = '';\n      modalFocus(false);\n");
 for (const need of ["function openModal", "function handleOverlayClick", "pinMap ?", "}, 6000);", "modalFocus(true)", "modalFocus(false)", "알림 닫기"])
   assert(common.includes(need), `common block: ${need}`);
 app = app.split("__COMMON_UI__").join(common);

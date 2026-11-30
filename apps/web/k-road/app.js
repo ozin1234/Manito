@@ -3,6 +3,8 @@
        같은 주소(origin)에서 열어야 접수·조회가 동작합니다(apps/web/public/k-road.html).
        사진 접수 흐름은 components/uwat-chat.tsx, 접수증은 lib/my-reports.ts와 같은 규칙입니다.
        ========================================================================= */
+__MOBILE_REPORT_HELPERS__
+    function savedPhotoConsent() { try { return mobileReport.hasPhotoConsent(localStorage.getItem(mobileReport.PHOTO_CONSENT_KEY)); } catch { return false; } }
     const TOPICS = {
       road:   { id: 'road',   label: '도로',     short: '도로',     desc: '포트홀, 노면·보도 파손, 통행 장애물',    color: '#1E40AF', bg: '#EEF4FF' },
       living: { id: 'living', label: '생활불편', short: '생활불편', desc: '쓰레기 방치, 가로등 고장, 생활 시설물 파손', color: '#0D9488', bg: '#F0FDFA' },
@@ -26,13 +28,13 @@
     const regionName = (r) => (r === 'all' ? '지역 전체' : r);
 
     function freshReport() {
-      return { topic: 'road', base: null, strokes: [], brushOn: false, point: null, locBusy: false, consent: false, busy: false, preparing: false,
+      return { topic: 'road', base: null, strokes: [], brushOn: false, point: null, locBusy: false, consent: savedPhotoConsent(), busy: false, preparing: false,
         reply: null, result: null, error: '', requestId: null, requestToken: null, sentPhoto: null, paused: false, messages: [], checks: [false, false, false] };
     }
     const state = {
       screen: 'home', region: '춘천시', reports: [], updates: [], receipts: [], unavailable: [], loaded: false, loadError: '', refreshing: false, status: null, statusError: false, soundReady: false, soundNote: '',
       map: { topic: 'all', query: '', show: { public: true, community: true, mine: true }, selected: null, layerOpen: false, focusPending: 'own' },
-      report: freshReport(), selectedMyId: null
+      report: freshReport(), selectedMyId: null, myPage: 1, myRefreshing: false, myLoadError: ''
     };
 
     /* ---------------- 공통 UI (토스트·복사·모달) ---------------- */
@@ -114,11 +116,11 @@ __COMMON_UI__
       if (!response.ok) throw new Error(value?.error?.message || '서버 응답을 확인하지 못했습니다.');
       return value;
     }
-    async function trackMyReports(receipts) {
+    async function trackMyReports(receipts, signal) {
       const own = receipts.filter((i) => i.receiptToken), reports = new Map(), updates = [], unavailable = [];
       for (let offset = 0; offset < own.length; offset += 100) {
         const chunk = own.slice(offset, offset + 100);
-        const data = await getJson('/api/v1/reports/tracking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ receipts: chunk.map(({ id, receiptToken }) => ({ id, receiptToken })) }) });
+        const data = await getJson('/api/v1/reports/tracking', { method: 'POST', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ receipts: chunk.map(({ id, receiptToken }) => ({ id, receiptToken })) }) });
         if (!Array.isArray(data?.reports) || !Array.isArray(data.unavailable)) throw new Error('제보 현황을 확인하지 못했습니다.');
         for (const value of data.reports) {
           const receipt = chunk.find((i) => i.id === value.report?.id);
@@ -130,25 +132,46 @@ __COMMON_UI__
       }
       return { receipts: receipts.map((r) => reports.get(r.id) ?? r), updates, unavailable };
     }
+    let myTrackingController = null, myTrackingEpoch = 0;
+    function cancelMyTracking() { myTrackingEpoch++; myTrackingController?.abort(); state.myRefreshing = false; }
+    async function refreshMyPage() {
+      cancelMyTracking();
+      const epoch = myTrackingEpoch, controller = new AbortController(); myTrackingController = controller;
+      const page = mobileReport.myReportPage(state.receipts, state.myPage), snapshot = page.receipts, ids = new Set(snapshot.map(r => r.id));
+      state.myPage = page.page; state.myRefreshing = true; state.myLoadError = ''; renderActiveScreen(true);
+      try {
+        const tracked = await trackMyReports(snapshot, controller.signal);
+        if (epoch !== myTrackingEpoch) return;
+        const updated = new Map(tracked.receipts.map(r => [r.id, r])), before = new Map(snapshot.map(r => [r.id, r]));
+        storeReceipts(state.receipts.map(r => r === before.get(r.id) ? updated.get(r.id) ?? r : r));
+        const trackedIds = new Set(tracked.updates.map(u => u.caseId));
+        state.updates = [...state.updates.filter(u => !trackedIds.has(u.caseId)), ...tracked.updates];
+        state.unavailable = [...state.unavailable.filter(id => !ids.has(id)), ...tracked.unavailable];
+      } catch (err) {
+        if (epoch !== myTrackingEpoch || controller.signal.aborted) return;
+        state.myLoadError = '내 제보 현황을 불러오지 못했어요. 잠시 후 새로고침해 주세요.';
+      } finally { if (epoch === myTrackingEpoch) { state.myRefreshing = false; renderActiveScreen(true); } }
+    }
+    function changeMyPage(requested) {
+      const page = mobileReport.myReportPage(state.receipts, requested); state.myPage = page.page; state.selectedMyId = page.receipts[0]?.id ?? null;
+      renderMy(); void refreshMyPage();
+      document.getElementById('myListHeading')?.scrollIntoView({ behavior: motion(), block: 'start' });
+    }
     async function refreshAll(manual = false) {
       if (state.refreshing) return;
       state.refreshing = true; renderActiveScreen(true);
-      const snapshot = state.receipts;
-      const [rec, prog, tracked] = await Promise.allSettled([getJson('/api/v1/reports?limit=200'), getJson('/api/v1/case-progress'), trackMyReports(snapshot)]);
+      const privateRefresh = refreshMyPage();
+      const [rec, prog] = await Promise.allSettled([getJson('/api/v1/reports?limit=200'), getJson('/api/v1/case-progress')]);
       const failed = [];
       if (rec.status === 'fulfilled' && Array.isArray(rec.value?.reports)) state.reports = rec.value.reports; else failed.push('우왓 현장 기록');
       // 접수증(토큰) 줄만 조회 결과로 바꿈. 토큰 없는 이전 공개 기록 접수증은 공개 처리 안내 줄을 그대로 씀
       const ownRow = (u) => state.receipts.some((r) => r.id === u.caseId && r.receiptToken);
       const pub = prog.status === 'fulfilled' && Array.isArray(prog.value?.updates) ? prog.value.updates : (failed.push('처리 안내'), state.updates.filter((u) => !ownRow(u)));
-      if (tracked.status === 'fulfilled') {
-        // 조회 중에 새로 접수한 제보는 'unassigned' 줄을 남김(kroad-app.tsx:89-90)
-        const keep = state.receipts === snapshot ? [] : state.updates.filter((u) => !snapshot.some((r) => r.id === u.caseId) && ownRow(u));
-        state.updates = [...pub, ...tracked.value.updates, ...keep]; state.unavailable = tracked.value.unavailable;
-        if (state.receipts === snapshot && tracked.value.receipts.length) storeReceipts(tracked.value.receipts);
-      } else { failed.push('내 제보 현황'); state.updates = [...pub, ...state.updates.filter(ownRow)]; }
+      state.updates = [...pub.filter(u => !ownRow(u)), ...state.updates.filter(ownRow)];
+      await privateRefresh;
       state.loadError = failed.length ? `${failed.join('·')} 자료를 불러오지 못했어요. 잠시 후 새로고침해 주세요.` : '';
       state.loaded = true; state.refreshing = false;
-      if (manual) showToast(state.loadError || '최신 자료로 새로고침했어요.');
+      if (manual) showToast(state.loadError || state.myLoadError || '최신 자료로 새로고침했어요.');
       renderActiveScreen(true);
     }
     /* ---------------- 실기기 테스트 모드: 로고 5번 → 서버 테스트 키 입력. 키가 맞는 제보만 테스트로 접수(/admin 기본 목록 제외) ---------------- */
@@ -352,6 +375,7 @@ __COMMON_UI__
       if (!show) try { sessionStorage.setItem('kroad-uwat-greeting', 'seen'); } catch { /* 선택 저장 */ }
     }
     function navigate(screenId, push = true) {
+      if (screenId !== 'report') { if (reportCameraOpen) closeModal(); else closeReportCamera(); }
       if (state.screen === 'map' && screenId !== 'map') stopGps(); // 지도를 떠나면 추적 끔·옛 위치 지움(A의 언마운트와 같음)
       state.screen = screenId;
       if (push && location.hash.slice(1) !== HASH[screenId]) history.pushState(null, '', HASH[screenId] ? '#' + HASH[screenId] : location.pathname + location.search);
@@ -370,11 +394,12 @@ __COMMON_UI__
       document.getElementById('uwatLauncher').classList.toggle('hidden', !['home', 'my'].includes(screenId)); // 지도 컨트롤·제보 화면은 가리지 않게
       if (screenId === 'report') uwatGreeting(false);
       renderActiveScreen();
+      if (screenId === 'my') void refreshMyPage();
       if (screenId === 'report') loadStatus().then(() => { if (state.screen === 'report' && !state.report.busy) renderReport(); });
       if (screenId === 'map') setTimeout(() => lmap && lmap.invalidateSize(), 30);
       else window.scrollTo({ top: 0, behavior: motion() });
     }
-    function openUwat() { navigate('report'); document.querySelector('#screen-report [data-fk^="photo"]:not([disabled])')?.focus(); } // 런처가 숨으면서 포커스를 잃지 않게
+    function openUwat() { navigate('report'); document.querySelector('#screen-report [data-fk="camera"]:not([disabled])')?.focus(); }
     function changeRegion(region) {
       if (region !== 'all' && !REGION_CENTER[region]) return;
       state.region = region;
@@ -502,20 +527,71 @@ __COMMON_UI__
         ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/></svg>`
         : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4L20.5 19H3.5L12 4zM12 10v4m0 3h.01"/></svg>`;
 
+    function setPhotoConsent(granted) {
+      state.report.consent = granted;
+      try { if (granted) localStorage.setItem(mobileReport.PHOTO_CONSENT_KEY, mobileReport.photoConsentRecord()); else localStorage.removeItem(mobileReport.PHOTO_CONSENT_KEY); }
+      catch { showToast('동의 설정을 저장하지 못해 이 화면에서만 유지돼요.'); }
+      if (!granted && reportCameraOpen) closeModal();
+      renderReport();
+    }
+    function photoConsentHtml(lock) {
+      return state.report.consent
+        ? `<div class="flex items-center justify-between gap-2 text-[12px] text-[#475569]"><span>✓ 사진 AI 분석·관리자 접수 동의됨</span><button type="button" data-fk="consent-settings" ${lock ? 'disabled' : ''} onclick="openPhotoConsent()" class="min-h-11 px-2 font-bold text-[#1E40AF] underline disabled:opacity-45">동의 설정</button></div>`
+        : `<div class="rounded-xl border border-[#E5EAF2] p-3 space-y-2"><label class="flex items-center gap-2.5 cursor-pointer min-h-11"><input type="checkbox" data-fk="consent" ${lock ? 'disabled' : ''} onchange="setPhotoConsent(this.checked)" class="w-5 h-5 shrink-0 accent-[#1E40AF]" /><span class="text-[13px] font-semibold text-[#1E293B]">사진 AI 분석·관리자 접수에 동의해요</span></label><details class="text-[12px] text-[#64748B]"><summary class="cursor-pointer">처음 한 번 동의 · 내용 보기</summary><p class="mt-2 leading-relaxed">사진과 AI 작성 내용을 Google Gemini로 분석하고 K-ROAD 관리자 접수함에 보내요. 얼굴·번호판은 가려 주세요. 동의는 이 브라우저에 저장되며 동의 설정에서 철회할 수 있어요.</p></details></div>`;
+    }
+    function openPhotoConsent() {
+      openModal(`${modalHead('사진 처리 동의 설정')}<p class="text-[13px] text-[#475569] leading-relaxed">사진과 AI 작성 내용을 Google Gemini로 분석하고 K-ROAD 관리자가 확인합니다. 동의는 이 브라우저에 저장돼요. 철회하면 다음 분석·접수가 중단되며 이미 보낸 제보는 삭제되지 않아요.</p><button type="button" onclick="closeModal(); setPhotoConsent(false)" class="mt-4 min-h-11 w-full px-4 rounded-xl border border-[#CBD5E1] text-[13px] font-bold">동의 철회</button>`);
+    }
+    let reportCameraStream = null, reportCameraEpoch = 0, reportCameraOpen = false;
+    function closeReportCamera() { reportCameraEpoch++; reportCameraOpen = false; mobileReport.stopReportCamera(reportCameraStream); reportCameraStream = null; }
+    function cameraStatus(text) { const el = document.getElementById('cameraStatus'); if (el) el.textContent = text; }
+    async function openReportCamera() {
+      if (state.report.busy || state.report.preparing) return;
+      closeReportCamera(); reportCameraOpen = true; const epoch = reportCameraEpoch;
+      openModal(`${modalHead('현장 사진 찍기')}<video id="reportCameraVideo" autoplay muted playsinline class="w-full max-h-[45dvh] rounded-xl bg-[#0F172A] object-contain" aria-label="카메라 미리보기"></video><p id="cameraStatus" role="status" class="my-3 text-[13px] text-[#475569]">카메라 권한을 허용해 주세요.</p><div class="grid grid-cols-2 gap-2"><button id="cameraTake" type="button" disabled onclick="captureReportCamera()" class="min-h-11 rounded-xl bg-[#1E40AF] text-white text-[13px] font-bold disabled:opacity-45">촬영하기</button><button type="button" onclick="closeModal(); document.getElementById('nativeReportCamera').click()" class="min-h-11 rounded-xl border border-[#CBD5E1] text-[13px] font-bold">기본 카메라로 촬영</button></div>`);
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return cameraStatus('이 브라우저에서는 기본 카메라로 촬영을 선택해 주세요.');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+        if (epoch !== reportCameraEpoch || !reportCameraOpen) { mobileReport.stopReportCamera(stream); return; }
+        reportCameraStream = stream;
+        const video = document.getElementById('reportCameraVideo'); video.srcObject = stream;
+        const ready = () => { if (epoch !== reportCameraEpoch) return; const button = document.getElementById('cameraTake'); if (button) button.disabled = !video.videoWidth; cameraStatus('현장을 비춘 뒤 촬영하기를 눌러 주세요.'); };
+        video.addEventListener('loadedmetadata', ready, { once: true }); await video.play(); ready();
+      } catch {
+        if (epoch !== reportCameraEpoch) return;
+        mobileReport.stopReportCamera(reportCameraStream); reportCameraStream = null;
+        cameraStatus('카메라를 열지 못했어요. 권한을 확인하거나 기본 카메라로 촬영을 선택해 주세요.');
+      }
+    }
+    async function captureReportCamera() {
+      const epoch = reportCameraEpoch, video = document.getElementById('reportCameraVideo'), button = document.getElementById('cameraTake');
+      if (!reportCameraOpen || !video || !button || button.disabled) return;
+      button.disabled = true;
+      try {
+        const photo = await mobileReport.cameraPhoto(video);
+        if (epoch !== reportCameraEpoch) return;
+        closeModal(); await handlePhotoUpload({ target: { files: [photo], value: '' } });
+      } catch (err) { if (epoch === reportCameraEpoch) { cameraStatus(err.message); button.disabled = false; } }
+    }
+    function photoInputButtons(lock) {
+      return `<div class="grid grid-cols-2 gap-2"><button type="button" data-fk="camera" ${lock ? 'disabled' : ''} onclick="openReportCamera()" class="min-h-11 px-3 rounded-xl bg-[#1E40AF] text-white text-[13px] font-bold disabled:opacity-45">사진 찍기</button><button type="button" data-fk="gallery" ${lock ? 'disabled' : ''} onclick="document.getElementById('reportGallery').click()" class="min-h-11 px-3 rounded-xl border border-[#CBD5E1] text-[#1E293B] text-[13px] font-bold disabled:opacity-45">갤러리에서 선택</button></div><input id="reportGallery" type="file" accept="image/*" aria-label="갤러리 사진" class="hidden" onchange="handlePhotoUpload(event)" /><input id="nativeReportCamera" type="file" accept="image/*" capture="environment" aria-label="카메라 촬영 사진" class="hidden" onchange="handlePhotoUpload(event)" />`;
+    }
     function renderReportStudio(container) {
       const rp = state.report, reply = rp.reply, q = reply?.question, lock = rp.busy || rp.locBusy || rp.preparing;
       const statusWarn = state.status && (!state.status.configured || state.status.analysisMode !== 'photo_only');
       const ready = rp.consent && rp.base && rp.topic && !lock && !statusWarn;
       setHtml(container, `
+        ${reply ? renderReplyBlock(reply, q, lock) : ''}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-6 bg-white border border-[#E5EAF2] rounded-2xl p-5 sm:p-6 shadow-card space-y-4">
+          <details ${reply ? '' : 'open'} class="lg:col-span-6 bg-white border border-[#E5EAF2] rounded-2xl p-4 sm:p-6 shadow-card">
+            <summary class="cursor-pointer text-[14px] font-bold text-[#475569]">${rp.base ? '첨부 사진 확인·개인정보 가리기' : '현장 사진 준비'}</summary><div class="space-y-4 pt-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-[16px] font-extrabold text-[#0F172A]">현장 사진 & 개인정보 가림</h2>
               ${rp.base ? `<label class="no-select cursor-pointer px-2.5 py-1 rounded-full text-[11.5px] font-bold border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EEF4FF] hover:text-[#1E40AF] text-[#334155] focus-within:ring-2 focus-within:ring-[#315DE5] ${lock ? 'pointer-events-none opacity-45' : ''}">다른 사진 고르기<input type="file" data-fk="photo2" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="sr-only" ${lock ? 'disabled' : ''} onchange="handlePhotoUpload(event)" /></label>` : ''}
             </div>
             ${rp.base ? `
               <div class="relative w-full rounded-xl overflow-hidden border border-[#E5EAF2] bg-[#0F172A]">
-                <canvas id="mosaicCanvas" role="img" class="w-full h-auto block ${rp.brushOn ? 'mosaic-cursor' : ''}" aria-label="제보할 현장 사진. 브러시를 켜고 문지르면 그 부분이 모자이크됩니다."></canvas>
+                <canvas id="mosaicCanvas" role="img" class="max-w-full max-h-[300px] w-auto h-auto mx-auto block ${rp.brushOn ? 'mosaic-cursor' : ''}" aria-label="제보할 현장 사진. 브러시를 켜고 문지르면 그 부분이 모자이크됩니다."></canvas>
                 <div class="pointer-events-none absolute bottom-3 inset-x-3 flex flex-wrap items-center justify-center gap-2">
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 shadow-sm border border-[#E5EAF2] text-[11.5px] font-bold text-[#0F172A]"><span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center text-[10px]">✓</span>EXIF 위치정보 제거됨</span>
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 shadow-sm border border-[#E5EAF2] text-[11.5px] font-bold text-[#0F172A]">${rp.strokes.length ? `가린 곳 ${rp.strokes.length}군데` : '얼굴·번호판은 직접 가려 주세요'}</span>
@@ -529,26 +605,26 @@ __COMMON_UI__
                 <button type="button" data-fk="undo" onclick="undoMosaic()" ${rp.strokes.length === 0 || lock ? 'disabled' : ''} class="no-select h-9 px-3 rounded-xl border border-[#E5EAF2] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-bold text-[#475569] disabled:opacity-45">되돌리기</button>
                 <button type="button" data-fk="resetphoto" onclick="resetMosaicPhoto()" ${lock ? 'disabled' : ''} class="no-select h-9 px-3 rounded-xl border border-[#E5EAF2] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-bold text-[#475569] disabled:opacity-45">사진 빼기</button>
               </div>` : `
-              <label class="no-select cursor-pointer w-full aspect-[16/10] rounded-xl border-2 border-dashed border-[#CBD5E1] hover:border-[#315DE5] bg-[#F8FAFC] hover:bg-[#EEF4FF] flex flex-col items-center justify-center gap-3 text-center transition-colors focus-within:ring-2 focus-within:ring-[#315DE5]">
+              <div class="w-full rounded-xl border-2 border-dashed border-[#CBD5E1] bg-[#F8FAFC] flex flex-col items-center justify-center gap-2 py-4 text-center">
                 <span class="w-14 h-14 rounded-2xl bg-white border border-[#E5EAF2] text-[#315DE5] flex items-center justify-center shadow-sm">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.66-.89l.82-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.66.89l.82 1.22a2 2 0 001.66.89H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
                 </span>
                 <span class="text-[14.5px] font-extrabold text-[#0F172A]">현장 사진 올리기</span>
-                <span class="text-[12px] text-[#64748B]">휴대폰에서는 바로 촬영할 수 있어요 · 12MB 이하 사진</span>
-                <input type="file" data-fk="photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" class="sr-only" ${lock ? 'disabled' : ''} onchange="handlePhotoUpload(event)" />
-              </label>
-              <p class="text-[12px] text-[#64748B] leading-relaxed">사진은 이 브라우저에서 크기를 줄이고 위치 메타데이터(EXIF)를 지운 뒤 보내요. 일반 지도에 자동 공개하지 않아요.</p>`}
-          </div>
+                <span class="text-[12px] text-[#64748B]">직접 촬영하거나 갤러리에서 골라 주세요 · 12MB 이하</span>
+              </div>`}
+            ${photoInputButtons(lock)}
+            <details class="text-[12px] text-[#64748B]"><summary class="cursor-pointer">사진 처리 안내</summary><p class="mt-2">사진 크기를 줄이고 위치 메타데이터(EXIF)를 지워 보내요. 일반 지도에 자동 공개하지 않아요.</p></details>
+          </div></details>
 
           <div class="lg:col-span-6 bg-white border border-[#E5EAF2] rounded-2xl p-5 sm:p-6 shadow-card space-y-5">
             <h2 class="text-[16px] font-extrabold text-[#0F172A]">제보 세부 정보</h2>
             <div>
               <div class="text-[12.5px] font-bold text-[#475569] mb-2.5">제보 분야 선택 <span class="font-medium text-[#94A3B8]">· AI가 사진을 보고 다시 확인해요</span></div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="제보 분야">
+              <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="제보 분야">
                 ${Object.values(TOPICS).map((t) => { const on = rp.topic === t.id; return `
                   <button type="button" role="radio" aria-checked="${on}" data-fk="topic-${t.id}" ${lock ? 'disabled' : ''} onclick="selectTopic('${t.id}')" class="no-select text-left p-3.5 rounded-xl border transition-all space-y-2 disabled:opacity-60 ${on ? 'bg-[#EEF4FF]/70 border-[#315DE5] ring-2 ring-[#315DE5]/15' : 'bg-white border-[#E5EAF2] hover:border-[#CBD5E1]'}">
                     <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:${t.bg}; color:${t.color};">${catIconSvg(t.id)}</div>
-                    <div><div class="text-[13.5px] font-extrabold text-[#0F172A]">${t.label}</div><div class="text-[11px] text-[#64748B] mt-0.5 leading-snug">${t.desc}</div></div>
+                    <div><div class="text-[13.5px] font-extrabold text-[#0F172A]">${t.label}</div><div class="hidden sm:block text-[11px] text-[#64748B] mt-0.5 leading-snug">${t.desc}</div></div>
                   </button>`; }).join('')}
               </div>
             </div>
@@ -571,13 +647,7 @@ __COMMON_UI__
               </div>
             </div>
 
-            <label class="flex items-start gap-2.5 cursor-pointer pt-1">
-              <input type="checkbox" data-fk="consent" ${rp.consent ? 'checked' : ''} ${lock ? 'disabled' : ''} onchange="state.report.consent=this.checked; renderReport();" class="mt-0.5 w-4 h-4 accent-[#1E40AF] rounded cursor-pointer" />
-              <span class="text-[13px] font-semibold text-[#1E293B]">사진의 AI 분석과 K-ROAD 관리자 접수에 동의해요
-                <span class="block mt-0.5 text-[11.5px] font-medium text-[#64748B]">Google Gemini로 분석한 사진·내용을 K-ROAD 관리자가 확인합니다. 얼굴·번호판은 가려 주세요.</span></span>
-            </label>
-
-            ${reply && !rp.result ? renderReplyBlock(reply, q, lock) : ''}
+            ${photoConsentHtml(lock)}
             ${statusWarn || state.statusError ? `<div class="p-3 rounded-xl bg-[#FFF4EE] border border-[#FFD2BC] flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-semibold text-[#9A3412]"><span>${state.statusError ? '사진 분석 서버에 연결하지 못했습니다. 잠시 후 다시 확인해 주세요.' : '사진 분석 연결을 확인해 주세요'}</span><button type="button" data-fk="statusretry" onclick="loadStatus().then(() => renderReport())" class="no-select h-8 px-3 rounded-lg bg-white border border-[#FFD2BC] text-[12px] font-bold text-[#9A3412] hover:bg-[#FFF8F4]">연결 다시 확인</button></div>` : ''}
             ${rp.error ? `<div role="alert" class="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[12.5px] font-semibold text-[#B91C1C]">${esc(rp.error)}</div>` : ''}
 
@@ -747,10 +817,11 @@ __COMMON_UI__
       }
       finally { // 응답이 오면 새 내용으로 포커스를 옮겨 화면에 보이고 읽히게 함(오류는 role=alert가 알림)
         rp.busy = false; closeModal(); renderActiveScreen();
-        if (ok && state.screen === 'report') document.getElementById(rp.result ? 'reportResultTitle' : 'reportReply')?.focus();
+        if (ok && state.screen === 'report') { const result = document.getElementById(rp.result ? 'reportResultTitle' : 'reportReply'); result?.focus({ preventScroll: true }); result?.scrollIntoView({ behavior: motion(), block: 'start' }); }
       }
     }
     function saveSubmitted(value) {
+      cancelMyTracking(); state.myPage = 1;
       const report = value.report;
       let next = rememberMyReport(state.receipts, report), kept = true;
       try { next = rememberMyReport(readMyReports(localStorage.getItem(MY_KEY)), report); localStorage.setItem(MY_KEY, JSON.stringify(next)); } catch { kept = false; }
@@ -845,6 +916,7 @@ __COMMON_UI__
         let list = state.receipts;
         for (const r of v.reports || []) list = rememberMyReport(list, r);
         const kept = storeReceipts(list);
+        cancelMyTracking(); state.myPage = 1;
         closeModal();
         showToast(kept ? `접수증 ${(v.reports || []).length}건을 불러왔어요.` : '불러왔지만 이 브라우저에 보관하지 못했어요.');
         renderActiveScreen(); refreshAll();
@@ -1118,7 +1190,7 @@ __COMMON_UI__
       card.querySelector('h3')?.focus({ preventScroll: true });
     }
     function selectMy(id) { state.selectedMyId = id; renderMy(); focusMyDetail(); }
-    function openMy(id) { if (id) state.selectedMyId = id; navigate('my'); if (id) setTimeout(focusMyDetail, 0); } // navigate의 맨 위 스크롤 뒤에 실행
+    function openMy(id) { if (id) { state.myPage = mobileReport.myReportPageForId(state.receipts, id); state.selectedMyId = id; } navigate('my'); if (id) setTimeout(focusMyDetail, 0); }
     async function useGpsForReceipt(id) {
       if (state.report.busy || state.report.locBusy) return;
       state.report.locBusy = true; renderActiveScreen();
@@ -1143,11 +1215,13 @@ __COMMON_UI__
       jumpToMap('mine', id); // 저장한 핀으로 바로 이동(A의 focusReceipt)
     }
     function renderMy() {
-      const list = state.receipts, busy = state.report.locBusy || state.report.busy;
-      document.getElementById('mySyncCodeValue').textContent = `접수증 ${list.length}건`;
-      const le = document.getElementById('myLoadError'); le.textContent = state.loadError; le.classList.toggle('hidden', !state.loadError);
-      const rb = document.getElementById('myRefreshBtn'); rb.disabled = state.refreshing; rb.textContent = state.refreshing ? '확인 중…' : '상태 새로고침';
-      document.getElementById('myListHeading').textContent = `내가 보낸 민원 (${list.length}건)`;
+      const page = mobileReport.myReportPage(state.receipts, state.myPage), list = page.receipts, busy = state.report.locBusy || state.report.busy;
+      state.myPage = page.page;
+      document.getElementById('mySyncCodeValue').textContent = `접수증 ${state.receipts.length}건`;
+      const loadError = [state.loadError, state.myLoadError].filter(Boolean).join(' ');
+      const le = document.getElementById('myLoadError'); le.textContent = loadError; le.classList.toggle('hidden', !loadError);
+      const rb = document.getElementById('myRefreshBtn'); rb.disabled = state.refreshing || state.myRefreshing; rb.textContent = rb.disabled ? '확인 중…' : '상태 새로고침';
+      document.getElementById('myListHeading').textContent = `내가 보낸 민원 (${state.receipts.length}건) · 한 페이지에 5건`;
       if (!list.some((r) => r.id === state.selectedMyId)) state.selectedMyId = list[0]?.id ?? null;
       const nodes = ['접수', '검토 중', '담당·처리', '조치 안내'];
       // 처리 단계: 카드에서는 그림(aria-hidden), 상세에서는 현재 단계가 표시된 목록(my-reports.tsx:39)
@@ -1194,7 +1268,11 @@ __COMMON_UI__
               </div>
               ${stepsHtml(p, false)}
             </button>`;
-        }).join(''), true);
+        }).join('') + (page.totalPages > 1 ? `<nav aria-label="내 제보 페이지" class="flex items-center justify-between gap-2 py-3">
+          <button data-fk="my-prev" type="button" ${page.page === 1 ? 'disabled' : ''} onclick="changeMyPage(${page.page - 1})" class="min-h-11 px-4 rounded-xl border border-[#CBD5E1] bg-white text-[13px] font-bold disabled:opacity-40">이전</button>
+          <span role="status" class="text-[12.5px] font-semibold text-[#475569]">${page.page} / ${page.totalPages} 페이지 · 총 ${state.receipts.length}건</span>
+          <button data-fk="my-next" type="button" ${page.page === page.totalPages ? 'disabled' : ''} onclick="changeMyPage(${page.page + 1})" class="min-h-11 px-4 rounded-xl border border-[#CBD5E1] bg-white text-[13px] font-bold disabled:opacity-40">다음</button>
+        </nav>` : ''), true);
 
       const detail = document.getElementById('myReportDetailCard'), cur = list.find((r) => r.id === state.selectedMyId);
       if (!cur) setHtml(detail, `<div class="py-12 text-center text-[13px] text-[#64748B]">아직 확인할 제보가 없어요.</div>`, true);
@@ -1214,6 +1292,13 @@ __COMMON_UI__
               ${u ? `<p class="mt-1 text-[11.5px] text-[#64748B]">${esc(u.department || '담당 부서 미표시')} · ${fmtDateTime(u.updatedAt)}</p>` : ''}
             </div>
             ${stepsHtml(p, true)}
+            <section aria-label="처리 이력" class="space-y-2 text-[12.5px]">
+              <h4 class="font-extrabold text-[#0F172A]">처리 이력</h4>
+              <ol class="space-y-2 border-l-2 border-[#E5EAF2] pl-3">
+                <li><strong>접수 기록</strong><p class="text-[#64748B]">${fmtDateTime(cur.createdAt)}</p></li>
+                ${(u?.timeline || []).map(h => `<li><strong>${esc(STATUS[h.status] || '처리 안내')}</strong><p class="whitespace-pre-wrap text-[#334155]">${esc(h.message)}</p><p class="text-[#64748B]">${esc(h.department || '담당 부서 미표시')} · ${fmtDateTime(h.updatedAt)}</p></li>`).join('')}
+              </ol>
+            </section>
             <dl class="text-[12.5px]">
               ${row('접수처', cur.submission ? 'K-ROAD 관리자 접수함' : '이전 공개 기록')}
               ${row('접수 번호', cur.submission?.reference || cur.id)}
@@ -1284,7 +1369,12 @@ __COMMON_UI__
     });
     window.addEventListener('beforeunload', (e) => { if (state.report.busy) e.preventDefault(); }); // 분석 중 떠나면 접수증을 못 받음
     window.addEventListener('focus', () => { if (state.loaded) refreshAll(); });
-    window.addEventListener('storage', (e) => { if (e.key === MY_KEY || e.key === null) { loadReceipts(); renderActiveScreen(true); } });
+    window.addEventListener('storage', (e) => {
+      if (e.key === mobileReport.PHOTO_CONSENT_KEY || e.key === null) { state.report.consent = savedPhotoConsent(); if (!state.report.consent && reportCameraOpen) closeModal(); if (state.screen === 'report') renderReport(); }
+      if (e.key === MY_KEY || e.key === null) { cancelMyTracking(); loadReceipts(); renderActiveScreen(true); void refreshMyPage(); }
+    });
+    window.addEventListener('pagehide', () => { closeReportCamera(); cancelMyTracking(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && reportCameraOpen) closeModal(); });
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       const ov = document.getElementById('modalOverlay');
