@@ -1,6 +1,6 @@
 // Local browser app launcher. Never embeds keys or stops an occupied service.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,7 +80,23 @@ async function main() {
   const env = settings();
   const model = env.KROAD_PHOTO_ML_MODEL_DIR || standardModel;
   if (!existsSync(path.resolve(root, model, "model.json"))) throw new Error("Extract the model-inclusive K-ROAD app ZIP first; Git source alone does not contain trained weights.");
+  const profile = path.join(root, ".env.photo-ml");
+  const newProfile = !existsSync(profile);
   await run(process.execPath, ["scripts/init-photo-ml.mjs", "--model-dir", model]);
+  // A second extracted copy gets its own free ML port and authentication token.
+  // An existing profile or an explicit external URL is never rewritten here.
+  if (newProfile && !process.env.KROAD_PHOTO_ML_URL) {
+    let selected = null;
+    for (let port = 8791; port <= 8810; port++) {
+      if ([Number(env.MANITO_WEB_PORT), Number(env.MANITO_API_PORT)].includes(port)) continue;
+      try { await freePort(port); selected = port; break; } catch {}
+    }
+    if (selected === null) throw new Error("No free local ML port was found. Set this copy's .env.photo-ml URL manually.");
+    if (selected !== 8791) {
+      writeFileSync(profile, readFileSync(profile, "utf8").replace(/^KROAD_PHOTO_ML_URL=.*$/m, `KROAD_PHOTO_ML_URL=http://127.0.0.1:${selected}`), { mode: 0o600 });
+      console.log("The new local model profile uses port " + selected + ".");
+    }
+  }
   const configured = settings();
   const python = pythonPath(configured);
   const webPort = Number(configured.MANITO_WEB_PORT), apiPort = Number(configured.MANITO_API_PORT);
