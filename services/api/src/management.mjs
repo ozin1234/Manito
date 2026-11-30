@@ -85,5 +85,6 @@ export async function reporterProgress(config, report) {
   const record = await stored(config, report.id);
   const status = record?.status ?? "unassigned";
   const messages = { unassigned: "관리자 접수함에 접수됐습니다. 담당자 확인을 기다리고 있어요.", reviewing: "관리자가 사진과 제보 내용을 검토하고 있어요.", assigned: "담당 부서가 배정됐습니다.", in_progress: "담당 부서에서 처리 중입니다.", resolved: "관리자가 조치 완료를 기록했습니다.", closed: "관리자가 처리를 종료했습니다. 해결 여부는 안내 내용을 확인해 주세요." };
-  return { caseId: report.id, status, department: record?.department ?? "", message: record?.publicUpdate?.status === status ? record.publicUpdate.message : messages[status], updatedAt: record?.updatedAt ?? report.receivedAt ?? report.createdAt };
+  const timeline = (record?.history ?? []).filter((row) => row.published === true && typeof row.publicMessage === "string").slice(-20).map((row) => ({ status: row.to, department: row.department, message: row.publicMessage, updatedAt: row.at }));
+  return { caseId: report.id, status, department: record?.department ?? "", message: record?.publicUpdate?.status === status ? record.publicUpdate.message : messages[status], updatedAt: record?.updatedAt ?? report.receivedAt ?? report.createdAt, ...(timeline.length ? { timeline } : {}) };
 }

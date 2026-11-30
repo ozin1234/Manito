@@ -45,6 +45,25 @@ test("a clear photo goes straight to a private admin inbox, including when locat
   assert.ok(stored.receiptHash); assert.ok(!("receiptToken" in stored));
 }));
 
+test("an owned receipt sees published progress history without private notes or staff identity", async () => fixture(async (config) => {
+  globalThis.fetch = async () => provider(ready());
+  const submitted = await (await call(config, "assistant/chat", input())).json(), report = submitted.report;
+  const session = await admin(config), endpoint = `admin/cases/${report.id}`;
+  let revision = 0;
+  for (const [status, publish] of [["reviewing", false], ["assigned", true], ["in_progress", true], ["resolved", true], ["closed", false]]) {
+    const response = await call(config, endpoint, { revision: revision++, status, department: "도로관리", assignee: "PRIVATE-STAFF", note: "PRIVATE-INTERNAL-NOTE", publish, ...(publish ? { publicMessage: `현장 ${status} 단계의 공개 안내입니다.` } : {}) }, session);
+    assert.equal(response.status, 200);
+  }
+  const result = await (await call(config, "reports/tracking", { receipts: [{ id: report.id, receiptToken: report.receiptToken }] })).json();
+  const progress = result.reports[0].progress;
+  assert.equal(progress.status, "closed");
+  assert.deepEqual(progress.timeline.map((item) => item.status), ["assigned", "in_progress", "resolved"]);
+  assert.deepEqual(Object.keys(progress.timeline[0]).sort(), ["department", "message", "status", "updatedAt"]);
+  assert.ok(!JSON.stringify(result).includes("PRIVATE-STAFF")); assert.ok(!JSON.stringify(result).includes("PRIVATE-INTERNAL-NOTE"));
+  assert.deepEqual((await (await call(config, "case-progress")).json()).updates, [], "private cases remain absent from the public endpoint");
+  assert.equal((await (await call(config, "reports/tracking", { receipts: [{ id: report.id, receiptToken: "z".repeat(43) }] })).json()).reports.length, 0);
+}));
+
 test("only ambiguous photos ask buttons, and the answer submits without a second confirmation", async () => fixture(async (config) => {
   let calls = 0; globalThis.fetch = async () => provider(calls++ ? ready() : ambiguous());
   const request = input(), first = await (await call(config, "assistant/chat", request)).json();
