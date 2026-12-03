@@ -11,7 +11,7 @@ export type SubmittedReport = Omit<SafetyReport, "lat" | "lng" | "locationSource
   assistant?: { reason?: string; answers?: Array<{ question: string; answer: string }> };
 };
 export type UwatReply = {
-  sessionId: string; topic: ReportTopic; revision: number; phase: string; reply: string;
+  sessionId: string; topic: ReportTopic | "auto"; revision: number; phase: string; reply: string;
   analysis: { intent: string; suggestedTopic: ReportTopic | null; issueType: ReportIssueType | null; uncertainty: string; observations: string[]; category: SafetyReport["category"] | null; title: string; summary: string; description: string; reason: string; ready: boolean };
   question: UwatQuestion | null; location: UwatLocation | null; hasPhoto: boolean;
   sources: Array<{ id: string; title: string; authority: "official" | "product"; url: string | null; checkedAt: string }>;

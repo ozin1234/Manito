@@ -15,6 +15,18 @@ export const reportIssueLabels = {
   other_road: "기타 도로 불편",
   other_safety: "기타 안전 우려",
   none: "확인된 불편 없음",
+  sanitation: "공공장소 오염·위생",
+  water_leak: "시설 누수·오수 유출",
+  noise_odor: "소음·악취",
+  animal_nuisance: "동물 관련 불편",
+  vehicle_access_obstruction: "차량 통행·출입 방해",
+  transit_stop_obstruction: "승강장 이용 방해",
+  accessibility_obstruction: "이동편의시설 통행 방해",
+  road_markings: "노면표시 마모",
+  drainage_blockage: "빗물받이·배수로 막힘",
+  falling_object_risk: "수목·시설물 낙하 우려",
+  electrical_hazard: "전선·전기시설 위험",
+  fire_smoke: "화염·연기",
 } as const;
 
 export type ReportIssueType = keyof typeof reportIssueLabels;

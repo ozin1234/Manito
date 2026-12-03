@@ -139,6 +139,66 @@ test("known issue types use their canonical field without confirming an uncertai
   }
 }));
 
+test("automatic intake sends no topic hint and immediately files clear photos in every field", async () => fixture(async (config) => {
+  for (const [issueType, expected] of [["water_leak", "living"], ["accessibility_obstruction", "road"], ["drainage_blockage", "safety"]]) {
+    let calls = 0;
+    globalThis.fetch = async (_url, options) => {
+      calls++;
+      const prompt = JSON.parse(options.body);
+      assert.equal(JSON.parse(prompt.contents.at(-1).parts[0].text).context.selectedTopic, null);
+      return provider(ready({ issueType }));
+    };
+    const result = await (await call(config, "assistant/chat", input({ topic: "auto" }))).json();
+    assert.equal(calls, 1);
+    assert.equal(result.phase, "submitted");
+    assert.equal(result.question, null);
+    assert.equal(result.report.topic, expected);
+    assert.equal(result.report.issueType, issueType);
+  }
+}));
+
+test("automatic intake reviews a negative photo and asks about ambiguous access before filing", async () => fixture(async (config) => {
+  const options = ["보행로·상점 출입구", "차도", "버스·택시 승하차 공간", "방해가 없었거나 확인하기 어려움"];
+  const firstLook = ready({ intent: "no_issue", issueType: "none", suggestedTopic: "unknown", ready: false, category: null });
+  let calls = 0;
+  globalThis.fetch = async (_url, request) => {
+    const payload = JSON.parse(request.body);
+    switch (++calls) {
+      case 1:
+        return provider(firstLook);
+      case 2:
+        assert.match(payload.systemInstruction.parts[0].text, /원본 사진을 다시 살펴본다/);
+        return provider({ ...ambiguous(), issueType: "vehicle_access_obstruction", question: "차량 줄 때문에 어느 곳을 이용하기 어려웠나요?", options, observations: ["상가 앞까지 차량이 줄지어 서 있어요."] });
+      default:
+        assert.equal(JSON.parse(payload.contents.at(-1).parts[0].text).context.selectedAnswers[0].answer, options[0]);
+        return provider(ready({ issueType: "vehicle_access_obstruction", description: "상가 앞에 차량 대기열이 보입니다. 제보자는 보행로와 출입구 이용이 어려웠다고 확인했습니다." }));
+    }
+  };
+  const request = input({ topic: "auto" });
+  const first = await (await call(config, "assistant/chat", request)).json();
+  assert.equal(first.phase, "needs_clarification");
+  assert.deepEqual(first.question.options.map((option) => option.label), options);
+  assert.ok(!first.report);
+  const done = await (await call(config, "assistant/chat", { ...request, sessionId: first.sessionId, selection: { questionId: first.question.id, optionId: "1" } })).json();
+  assert.equal(done.phase, "submitted");
+  assert.equal(done.report.submission.confirmation, "multiple_choice");
+  assert.equal(done.report.issueType, "vehicle_access_obstruction");
+  assert.match(done.report.description, /제보자는/);
+}));
+
+test("a second negative check never creates an automatic report or needless question", async () => fixture(async (config) => {
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    return provider(ready({ intent: "no_issue", issueType: "none", suggestedTopic: "unknown", ready: false, category: null }));
+  };
+  const result = await (await call(config, "assistant/chat", input({ topic: "auto" }))).json();
+  assert.equal(calls, 2);
+  assert.equal(result.analysis.intent, "no_issue");
+  assert.equal(result.question, null);
+  assert.ok(!result.report);
+}));
+
 test("invalid observations and long text are repaired with feedback and cannot create an intake", async () => fixture(async (config) => {
   const originalWarn = console.warn, logs = [];
   console.warn = (...args) => logs.push(args);
