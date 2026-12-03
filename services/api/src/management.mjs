@@ -52,13 +52,27 @@ export async function updateCase(config, id, body, actor) {
   busy.add(id);
   try {
     const current = await getCase(config, id), previous = current.management;
+    const messageId = body?.requestId;
+    if (messageId !== undefined || body?.publicKind !== undefined) {
+      if (typeof messageId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(messageId)
+          || typeof body.publicMessage !== "string" || !["request", "reply"].includes(body.publicKind) || body.publish !== true
+          || current.visibility !== "private" || current.submission?.destination !== "kroad_admin") {
+        fail("INVALID_REPLY", "시민 접수증으로 보낼 안내를 확인해 주세요.");
+      }
+      const delivered = previous.history.find(event => event.id === messageId);
+      if (delivered) {
+        if (delivered.actor === actor.user && delivered.publicKind === body.publicKind
+            && delivered.publicMessage === body.publicMessage.trim()) return current;
+        fail("REPLY_CONFLICT", "이미 다른 내용으로 전달된 답변입니다.", 409);
+      }
+    }
     if (!Number.isInteger(body?.revision) || body.revision !== previous.revision) fail("CASE_VERSION_CONFLICT", "다른 담당자가 변경했습니다. 최신 내용을 다시 불러와 주세요.", 409);
     if (!caseStatuses.includes(body.status)) fail("INVALID_STATUS", "처리 상태를 확인해 주세요.");
     if (body.status !== previous.status && !nextStates[previous.status].includes(body.status)) fail("INVALID_TRANSITION", "현재 상태에서 이동할 수 없는 처리 단계입니다.", 409);
     const department = text(body.department, 80, "담당 부서"), assignee = text(body.assignee, 80, "담당자"), note = text(body.note, 2000, "처리 메모");
     if (note.length < 2) fail("NOTE_REQUIRED", "변경 사유 또는 처리 내용을 남겨 주세요.");
     if (["assigned", "in_progress", "resolved"].includes(body.status) && !department) fail("DEPARTMENT_REQUIRED", "담당 부서를 지정해 주세요.");
-    if (body.status === "resolved" && note.length < 10) fail("RESOLUTION_REQUIRED", "조치 내용을 10자 이상 기록해 주세요.");
+    if (body.status === "resolved" && previous.status !== "resolved" && note.length < 10) fail("RESOLUTION_REQUIRED", "조치 내용을 10자 이상 기록해 주세요.");
     if (typeof body.publish !== "boolean") fail("INVALID_CASE_UPDATE", "진행 상황 공개 여부를 확인해 주세요.");
     const now = new Date().toISOString();
     let publicUpdate = previous.publicUpdate;
@@ -68,7 +82,7 @@ export async function updateCase(config, id, body, actor) {
       publicUpdate = { caseId: id, status: body.status, department, message, updatedAt: now };
     }
     if (previous.history.length >= 500) fail("CASE_HISTORY_LIMIT", "이력 보관 한도에 도달했습니다. 관리자가 보관 정책을 확인해 주세요.", 409);
-    const record = { caseId: id, revision: previous.revision + 1, status: body.status, department, assignee, updatedAt: now, publicUpdate, history: [...previous.history, { id: randomUUID(), actor: actor.user, at: now, from: previous.status, to: body.status, department, assignee, note, published: body.publish, ...(body.publish ? { publicMessage: publicUpdate.message } : {}) }] };
+    const record = { caseId: id, revision: previous.revision + 1, status: body.status, department, assignee, updatedAt: now, publicUpdate, history: [...previous.history, { id: messageId ?? randomUUID(), ...(messageId ? { publicKind: body.publicKind } : {}), actor: actor.user, at: now, from: previous.status, to: body.status, department, assignee, note, published: body.publish, ...(body.publish ? { publicMessage: publicUpdate.message } : {}) }] };
     await mkdir(folder(config), { recursive: true, mode: 0o700 });
     const temporary = path.join(folder(config), `${id}.${randomUUID()}.tmp`);
     await writeFile(temporary, JSON.stringify(record), { flag: "wx", mode: 0o600 });
