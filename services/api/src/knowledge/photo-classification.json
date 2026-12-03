@@ -4,32 +4,32 @@
     "title": "사진 제보 세부 유형 전체 목록과 선택 순서",
     "authority": "product",
     "url": null,
-    "checkedAt": "2026-11-24",
-    "text": "사진에서 실제 보이는 대상과 상태를 먼저 기록한다. 생활불편: trash_scattered 흩어진 쓰레기, trash_pile 봉투·폐기물 더미, streetlight_fault 가로등 파손, facility_damage 생활 시설 파손. 도로: pothole 포트홀, road_damage 노면·보도 파손, road_obstruction 통행 장애물, vehicle_incident 차량 사고·파손 정황. 안전재난: flooding 도로 침수, ice_risk 결빙 의심, rockfall 실제 낙석·토사, safety_facility 교통 안전 시설 이상. 화면의 탐색 메뉴는 정답이 아니다. 복수 문제가 보이면 가장 직접적이고 특정 가능한 주된 문제를 선택하고 다른 관찰 대상은 설명에 적는다. 어느 유형에도 속하지 않으면 분야별 other를 제안하되 자동 확정하지 않는다. 행정기관 분류나 법적 판정이 아니다."
+    "checkedAt": "2026-12-03",
+    "text": "사진의 물체, 비정상 상태, 영향을 받는 동선을 함께 확인한다. 생활불편 후보는 trash_scattered, trash_pile, streetlight_fault, facility_damage, sanitation, water_leak, noise_odor, animal_nuisance다. 도로 후보는 pothole, road_damage, road_obstruction, vehicle_incident, vehicle_access_obstruction, transit_stop_obstruction, accessibility_obstruction, road_markings다. 안전재난 후보는 flooding, ice_risk, rockfall, safety_facility, drainage_blockage, falling_object_risk, electrical_hazard, fire_smoke다. 관찰에 가장 구체적으로 맞는 유형을 택한다. 화면 탐색 분야, 관할, 위법 여부는 정답 근거가 아니다. 이미 보이는 상태를 다시 묻지 않고, 답변이 분류나 접수 여부를 바꿀 때만 현장의 한 가지 사실을 객관식으로 확인한다. 실제 이상이 보이지 않으면 none, 뚜렷한 문제가 기존 유형에 속하지 않으면 분야별 other로 보류한다."
   },
   {
     "id": "photo-none",
     "title": "제보할 문제가 보이지 않는 사진",
     "authority": "product",
     "url": null,
-    "checkedAt": "2026-11-24",
-    "text": "정상 쓰레기통, 멀쩡한 시설, 정상적인 빈 도로, 단지 젖은 노면만 보이고 실제 파손·침수·장애물이 없으면 intent=no_issue, issueType=none, ready=false로 둔다. 사진 밖에 문제가 있을 수 있다는 일반 가능성만으로 제보를 만들지 않는다. road_report와 issueType=none을 함께 쓰지 않는다."
+    "checkedAt": "2026-12-03",
+    "text": "정상 쓰레기통, 멀쩡한 시설, 정상적인 빈 도로, 단지 젖은 노면만 보이고 실제 파손·침수·장애물이 없으면 intent=no_issue, issueType=none, ready=false로 둔다. 사진 밖에 문제가 있을 수 있다는 일반 가능성만으로 제보를 만들지 않는다. road_report와 issueType=none을 함께 쓰지 않는다. 같은 대상이라도 이상 징후가 있어야 한다. 낮에 촬영한 온전한 가로등, 지정된 주차 구획 안에 놓여 동선을 가리지 않는 자전거는 질문 없이 no_issue다. 단순히 눈에 띄거나 사진 중앙에 있다는 이유로 고장을 추정하지 않는다."
   },
   {
     "id": "photo-trash-scattered",
     "title": "흩어진 쓰레기와 폐기물 더미 구별",
     "authority": "product",
     "url": null,
-    "checkedAt": "2026-11-24",
-    "text": "수거함 밖 바닥에 종이·플라스틱 등 낱개 쓰레기가 흩어져 있으면 living/trash_scattered. 봉투·대형 폐기물이 한곳에 쌓였으면 trash_pile이며 정해진 수거 대기인지 사진만으로 모르므로 필요 시 확인 질문을 한다. 낱개 쓰레기나 봉투가 보인다는 이유만으로 투기자나 법 위반을 확정하지 않는다."
+    "checkedAt": "2026-12-03",
+    "text": "수거함 밖 바닥에 종이·플라스틱 등 낱개 쓰레기가 흩어져 있으면 living/trash_scattered. 봉투·대형 폐기물이 한곳에 쌓였으면 trash_pile이며 정해진 수거 대기인지 사진만으로 모르므로 필요 시 확인 질문을 한다. 낱개 쓰레기나 봉투가 보인다는 이유만으로 투기자나 법 위반을 확정하지 않는다. 바위나 풀밭에 음료 포장, 병 등 낱개 생활쓰레기가 떨어져 있으면 서로 가깝더라도 trash_scattered로 기록한다. 부서진 가구·상자·폐기물이 산개해 포장면이나 출입 공간을 차지한 경우에는 trash_pile로 보이는 상태를 바로 접수할 수 있다. 투기 의도·수거일을 판단할 필요가 없다. 반대로 묶인 봉투가 한쪽에 정돈돼 있어 정상 수거 대기와 구별이 안 되면 질문한다."
   },
   {
     "id": "photo-streetlight",
     "title": "가로등 파손과 일반 시설 파손 구별",
     "authority": "product",
     "url": null,
-    "checkedAt": "2026-11-24",
-    "text": "가로등 지주·등기구가 쓰러지거나 깨진 모습은 living/streetlight_fault로 특정한다. 가로등을 facility_damage로 뭉뚱그리지 않는다. 낮 사진에서 불이 꺼져 보이는 것만으로 점등 고장을 확정할 수 없다. 벤치·휴게시설 파손은 facility_damage이며 가로등이 아니다."
+    "checkedAt": "2026-12-03",
+    "text": "가로등 지주·등기구가 쓰러지거나 깨진 모습은 living/streetlight_fault로 특정한다. 가로등을 facility_damage로 뭉뚱그리지 않는다. 낮 사진에서 불이 꺼져 보이는 것만으로 점등 고장을 확정할 수 없다. 벤치·휴게시설 파손은 facility_damage이며 가로등이 아니다. 기둥을 확대해 찍은 경우 고장 부위를 구별한다. 등이 온전해도 사람이 닿는 높이의 점검구 덮개가 사라지고 배선·단자가 노출되면 주된 관찰은 safety/electrical_hazard다. 감전 가능 전압이나 통전 여부를 추정하지 않는다."
   },
   {
     "id": "photo-facility",
@@ -60,8 +60,8 @@
     "title": "통행 장애물과 차량 사고 정황 구별",
     "authority": "product",
     "url": null,
-    "checkedAt": "2026-11-24",
-    "text": "쓰러진 나무·적치물처럼 물체가 실제로 도로를 점유하면 road/road_obstruction. 파손된 차량이 보이면 vehicle_incident를 우선 고려하되 사진만으로 사고 시점·원인·부상자·현재 통행 장애를 확정하지 않는다. 장애물과 차량이 동시에 있으면 주된 관찰 문제를 선택하고 나머지는 설명한다."
+    "checkedAt": "2026-12-03",
+    "text": "쓰러진 나무·적치물처럼 물체가 실제로 도로를 점유하면 road/road_obstruction. 파손된 차량이 보이면 vehicle_incident를 우선 고려하되 사진만으로 사고 시점·원인·부상자·현재 통행 장애를 확정하지 않는다. 장애물과 차량이 동시에 있으면 주된 관찰 문제를 선택하고 나머지는 설명한다. 차도 한가운데 살아 있는 가축이 길을 차지한 것이 보이면 동물이 불편의 원인이므로 living/animal_nuisance로 기록한다. 단순 road_obstruction보다 원인이 구체적이다. 옆 방목지의 동물이나 정상적인 반려동물 산책은 보행 피해로 간주하지 않는다."
   },
   {
     "id": "photo-flooding",
@@ -109,7 +109,7 @@
     "authority": "product",
     "url": null,
     "checkedAt": "2026-12-03",
-    "text": "정차 차량 또는 택시 줄이 상점 출입구·보행로·횡단보도·승하차 공간 근처까지 이어지면 포트홀 유무와 별개로 통행 영향을 살핀다. 보행 공간이나 출입구가 물리적으로 막힌 것이 명확하면 road/vehicle_access_obstruction, 버스·택시 승하차 공간 이용이 직접 방해되면 road/transit_stop_obstruction. 경계와 실제 이용 방해가 안 보이면 '차량 줄 때문에 어느 곳을 이용하기 어려웠나요?'라고 묻고 보행로·상점 출입구, 차도, 승하차 공간, 방해 없었음·확인 불가를 비교한다. 답으로 확인한 사실은 사진에서 본 사실과 분리한다. 정상 대기 차량만 보이면 no_issue. 번호판, 불법 주정차, 범위 위반을 단정하지 않는다."
+    "text": "정차 차량 또는 택시 줄이 상점 출입구·보행로·횡단보도·승하차 공간 근처까지 이어지면 포트홀 유무와 별개로 통행 영향을 살핀다. 보행 공간이나 출입구가 물리적으로 막힌 것이 명확하면 road/vehicle_access_obstruction, 버스·택시 승하차 공간 이용이 직접 방해되면 road/transit_stop_obstruction. 경계와 실제 이용 방해가 안 보이면 '차량 줄 때문에 어느 곳을 이용하기 어려웠나요?'라고 묻고 보행로·상점 출입구, 차도, 승하차 공간, 방해 없었음·확인 불가를 비교한다. 답으로 확인한 사실은 사진에서 본 사실과 분리한다. 정상 대기 차량만 보이면 no_issue. 번호판, 불법 주정차, 범위 위반을 단정하지 않는다. 보도 전폭·출입구를 차량 차체가 가로지르거나, 정류장 표지와 승하차 연석 사이를 다른 차량이 점유한 모습이 명확하면 각각 vehicle_access_obstruction, transit_stop_obstruction으로 접수한다. 동선이 이미 보이는데 어느 곳이 막혔는지 다시 묻지 않는다. 목적지·위반 시간·법 위반을 물어야 접수 가능한 것은 아니다. 사진에서 단순 인접만 보이거나 원근 때문에 동선 겹침을 구별할 수 없으면 기존 확인 질문을 사용한다."
   },
   {
     "id": "photo-accessibility-markings",
@@ -117,7 +117,7 @@
     "authority": "product",
     "url": null,
     "checkedAt": "2026-12-03",
-    "text": "점자블록·휠체어 경사로·보행 턱낮춤 구간이 차량이나 물건으로 막혀 있으면 road/accessibility_obstruction. 차선·횡단보도·승강장 안내 표시 자체가 벗겨지거나 거의 지워졌으면 road/road_markings. 차량·그림자 때문에 표지만 가려져 있으면 도색이 마모됐다고 확정하지 않는다."
+    "text": "점자블록·휠체어 경사로·보행 턱낮춤 구간이 차량이나 물건으로 막혀 있으면 road/accessibility_obstruction. 차선·횡단보도·승강장 안내 표시 자체가 벗겨지거나 거의 지워졌으면 road/road_markings. 차량·그림자 때문에 표지만 가려져 있으면 도색이 마모됐다고 확정하지 않는다. 차량이 턱낮춤의 평탄부·점자블록에 겹치는 것이 보이면 접근성 시설이 직접 영향을 받는 accessibility_obstruction을 우선한다. 보행로 전체가 아닌 연석만 보이고 경사로인지 모르면 앞서 단정하지 않는다. 차선이나 도로 문자의 페인트가 조각처럼 끊기고 바탕 포장이 드러나는지를 본다. 노면에 구멍이 없어도 마모 자체가 road_markings일 수 있다."
   },
   {
     "id": "photo-living-environment",
@@ -125,7 +125,7 @@
     "authority": "product",
     "url": null,
     "checkedAt": "2026-12-03",
-    "text": "공용 시설이나 공공장소의 눈에 띄는 오염은 living/sanitation, 시설에서 지속적으로 물이 흐르는 단서나 새는 배관은 living/water_leak 후보. 정상 청소·빗물과 구별한다. 악취·소음·반복 여부는 사진으로 확인할 수 없어 시각적 단서가 있고 실제 불편 여부가 중요한 때만 객관식으로 묻는다. 정상 동물 출현만으로 제보하지 않는다. 동물로 인한 관찰 가능한 불편이 있으면 living/animal_nuisance 후보."
+    "text": "공용 시설이나 공공장소의 눈에 띄는 오염은 living/sanitation, 시설에서 지속적으로 물이 흐르는 단서나 새는 배관은 living/water_leak 후보. 정상 청소·빗물과 구별한다. 악취·소음·반복 여부는 사진으로 확인할 수 없어 시각적 단서가 있고 실제 불편 여부가 중요한 때만 객관식으로 묻는다. 정상 동물 출현만으로 제보하지 않는다. 동물로 인한 관찰 가능한 불편이 있으면 living/animal_nuisance 후보. 구획된 공사장과 작동 정황이 있는 굴착·타격 장비가 보이며 별도 파손·장애 증거가 없다면 계획 굴착 자체를 road_damage, 작업차가 있다는 이유로 road_obstruction으로 정하지 않는다. 소리·냄새는 사진에 담기지 않는다. 불편을 구별할 근거가 있는 경우 noise_odor 후보로 “현장에서 어떤 불편이 있었나요?”라고 묻고 소음·진동, 통행 방해, 불편 없음·확인 어려움을 구별한다. 단순 공사 안내판이나 세워 둔 장비만 보이면 불편을 가정하지 않는다. 흰 분무는 주변의 물 분사점·젖은 포장·흘러나오는 물과 함께 살펴 water_leak를 비교한다. 긴급차량만 보고 연기나 사고를 확정하지 않는다."
   },
   {
     "id": "photo-additional-hazards",
@@ -133,6 +133,6 @@
     "authority": "product",
     "url": null,
     "checkedAt": "2026-12-03",
-    "text": "배수구를 낙엽·쓰레기가 실제 막으면 safety/drainage_blockage, 떨어질 듯 손상된 외벽·간판·수목은 falling_object_risk, 노출돼 늘어진 케이블·파손된 전기함은 electrical_hazard, 화염·연기는 fire_smoke 후보이다. 평범한 나뭇가지, 정상 케이블, 수증기를 위험으로 단정하지 않는다. 화재·구조가 급한 정황이 뚜렷하면 일반 제보 흐름에 머물지 않게 긴급 서비스 이용을 안내한다."
+    "text": "배수구를 낙엽·쓰레기가 실제 막으면 safety/drainage_blockage, 떨어질 듯 손상된 외벽·간판·수목은 falling_object_risk, 노출돼 늘어진 케이블·파손된 전기함은 electrical_hazard, 화염·연기는 fire_smoke 후보이다. 평범한 나뭇가지, 정상 케이블, 수증기를 위험으로 단정하지 않는다. 화재·구조가 급한 정황이 뚜렷하면 일반 제보 흐름에 머물지 않게 긴급 서비스 이용을 안내한다. 인근에 짙은 연기 기둥이나 현재 타오르는 불꽃이 뚜렷한 상황은 fire_smoke로 분류하고 긴급 신고 안내를 먼저 표시한다. 즉각 대응할 정황이면 intent=help, suggestedTopic=safety, issueType=fire_smoke, ready=false로 일반 접수 대신 안전한 곳에서 119에 요청할 수 있다고 알린다. 먼 연무나 흰 수증기, 소방차 자체만으로 화재를 확정하지 않는다."
   }
 ]
