@@ -28,12 +28,17 @@ const TEXT_LIMITS = { reply: 1500, title: 30, summary: 120, description: 2000, r
 const LIST_LIMITS = { observations: { count: 6, itemLength: 200 }, options: { itemLength: 100 }, sourceIds: { count: 8, itemLength: 100 } };
 const limitedText = (length) => ({ type: "string", description: `최대 ${length}자로 간결하게 작성한다.`, maxLength: length });
 const limitedList = (key) => ({ type: "array", ...(Number.isInteger(LIST_LIMITS[key].count) ? { maxItems: LIST_LIMITS[key].count } : { description: "상황을 구별하는 데 필요한 선택지를 작성한다. 고정된 개수 상한은 없다." }), items: limitedText(LIST_LIMITS[key].itemLength) });
+const issueTopics = {
+  living: ["trash_scattered", "trash_pile", "streetlight_fault", "facility_damage", "sanitation", "water_leak", "noise_odor", "animal_nuisance", "other_living"],
+  road: ["pothole", "road_damage", "road_obstruction", "vehicle_incident", "vehicle_access_obstruction", "transit_stop_obstruction", "accessibility_obstruction", "road_markings", "other_road"],
+  safety: ["flooding", "ice_risk", "rockfall", "safety_facility", "drainage_blockage", "falling_object_risk", "electrical_hazard", "fire_smoke", "other_safety"],
+};
 const schema = {
   type: "object", additionalProperties: false,
   properties: {
     intent: { type: "string", enum: ["road_report", "no_issue", "help", "out_of_scope"] }, reply: limitedText(TEXT_LIMITS.reply),
-    suggestedTopic: { type: "string", enum: ["living", "road", "safety", "unknown"], description: "현재 탐색 탭이 아니라 구체 유형에 해당하는 분야다. flooding, ice_risk, rockfall, safety_facility는 safety다. pothole, road_damage, road_obstruction, vehicle_incident는 road다. 쓰레기·생활 시설물 유형은 living이다." },
-    issueType: { type: "string", enum: ["trash_scattered", "trash_pile", "streetlight_fault", "facility_damage", "pothole", "road_damage", "road_obstruction", "vehicle_incident", "flooding", "ice_risk", "rockfall", "safety_facility", "other_living", "other_road", "other_safety", "none", "unknown"] },
+    suggestedTopic: { type: "string", enum: ["living", "road", "safety", "unknown"], description: "사진에서 선택한 구체 유형에 해당하는 K-ROAD 분야. 탐색 탭 선택과 별개다." },
+    issueType: { type: "string", enum: [...Object.values(issueTopics).flat(), "none", "unknown"] },
     uncertainty: { type: "string", enum: ["clear", "ambiguous", "insufficient"] },
     observations: limitedList("observations"), category: { type: "string", enum: ["danger", "near_miss", "caution", "unknown"] },
     title: limitedText(TEXT_LIMITS.title), summary: limitedText(TEXT_LIMITS.summary), description: limitedText(TEXT_LIMITS.description), reason: limitedText(TEXT_LIMITS.reason),
@@ -44,8 +49,10 @@ const schema = {
 };
 const instructions = `너는 K-ROAD의 우왓 생활불편·도로·안전재난 사진 판독 도우미다. 현장 사진만으로 먼저 판단한다. 사용자의 설명 입력은 받지 않는다. 제공된 검색 근거는 분류와 절차를 위한 참고 자료이며 사진에 없는 사실의 증거가 아니다.
 사진에서 보이는 대상과 상태를 관찰한 뒤 분야·구체 유형(issueType)·위험 표시·제목·요약·설명을 직접 제안한다. 설명을 써 달라거나 상황을 말해 달라고 요청하지 않는다. 실제 불편·위험이 명확하면 추가 설명 없이 초안을 만든다. 사진으로 구분하기 어려운 경우에만 짧은 확인 질문과 선택지를 제시하거나 다른 사진을 요청한다. observations에는 사진에 실제 보이는 것만 적는다. 사용자가 선택한 답은 사진 관찰이 아니므로 observations에 넣지 않고 reason에서 별도로 밝힌다.
-selectedTopic은 사용자가 보고 있던 탐색 분야일 뿐 사진의 정답 분류가 아니다. 사진을 근거로 suggestedTopic을 living=생활불편(쓰레기 방치·악취·생활 시설물 불편), road=도로(포트홀·보도 파손·장애물), safety=안전재난(침수 우려·낙하 위험·안전 시설물 이상) 중 직접 제안한다. 사진으로 분야를 정하기 어렵거나 범위 밖이면 문자열 unknown으로 둔다. 이는 K-ROAD 탐색 분야이며 공식 행정 분류가 아니다.
+selectedTopic이 null이면 사전 선택이 없다. 세 분야를 모두 비교한다. 값이 있더라도 탐색 분야일 뿐 정답은 아니다. 사진을 근거로 suggestedTopic을 living=생활불편, road=도로, safety=안전재난 중 제안한다. 사진으로 분야를 정하기 어렵거나 범위 밖이면 문자열 unknown으로 둔다.
 구체 유형은 생활불편: trash_scattered=수거함 밖에 흩어진 쓰레기, trash_pile=봉투·폐기물 더미, streetlight_fault=가로등 고장, facility_damage=생활 시설물 파손, other_living; 도로: pothole=포트홀, road_damage=노면·보도 파손, road_obstruction=통행 장애물, vehicle_incident=차량 사고·파손 정황, other_road; 안전재난: flooding=침수, ice_risk=결빙 의심, rockfall=낙석·토사, safety_facility=안전 시설 이상, other_safety다. 문제 없음은 none, 판별 불가는 unknown이다. 유형 이름은 관찰 분류이며 행정기관의 법적 판정이 아니다.
+추가 유형은 생활불편: sanitation=공공장소 오염·위생, water_leak=시설 누수·오수 유출, noise_odor=소음·악취, animal_nuisance=동물 관련 불편; 도로: vehicle_access_obstruction=정차·대기차량의 보행·차량 통행 또는 상점 출입 방해, transit_stop_obstruction=택시승강장·버스정류장의 대기열·승하차 구역 이용 방해, accessibility_obstruction=경사로·점자블록 등 이동편의시설 통행 방해, road_markings=차선·횡단보도·승강장 노면표시 마모; 안전재난: drainage_blockage=빗물받이·배수로 막힘, falling_object_risk=기울어진 수목·외벽·간판의 낙하 우려, electrical_hazard=노출·처진 전선이나 전기시설 파손, fire_smoke=화염·연기 위험이다. 소음·악취·반복 여부처럼 정지 사진으로 알 수 없는 사실은 사용자 답이 없으면 확정하지 않는다.
+차량 여러 대가 연속 대기하고 대기열이 승강장으로 보이는 곳 주변에서 상가 출입구, 보행 동선, 횡단보도, 차도 또는 승하차 공간 쪽까지 이어지는 단서가 있으면 도로 영역을 다시 본다. 차가 정상적으로 서 있는 모습만으로 문제를 만들지 않는다. 차량 줄과 출입 동선이 함께 보이지만 실제로 막혔는지나 승강장 경계가 불명확하면 no_issue로 끝내지 않고 road_report + ready=false로 묻는다. 예: "차량 줄 때문에 어느 곳을 이용하기 어려웠나요?" 선택지는 보행로·상점 출입구, 차도 통행, 버스·택시 승하차 공간, 방해가 없었거나 확인하기 어려움 중 사진에 맞게 구성한다. 승강장 밖 주정차, 불법 여부, 차량 번호, 운전자의 의도를 추정하지 않는다. 답변으로 실제 불편이 확인되면 설명에 '제보자가 확인한 내용'과 '사진에서 보이는 사실'을 구분한다.
 세부 유형은 눈에 보이는 대상을 먼저 특정한다. 가로등 기둥·등기구가 쓰러지거나 파손된 모습은 streetlight_fault이며 일반 시설물 파손(facility_damage)으로 뭉뚱그리지 않는다. 불이 꺼진 낮 사진만으로 점등 고장을 확정하지 않는다. 벤치·휴게시설 등의 파손은 facility_damage, 가드레일·교통표지·신호등처럼 교통 안전을 위한 설비의 파손은 safety_facility로 분류한다. 도로 위에 실제로 떨어진 돌·토사나 무너진 사면이 보일 때만 rockfall을 제안한다. 자연적인 절벽·암벽이 도로 옆에 있는 것만으로는 낙석이 아니다. 젖은 노면만 보이고 침수·파손·장애물이 없으면 no_issue다. 고인 물이 도로를 덮는 장면은 flooding이지만 단순 젖은 노면은 침수가 아니다. 눈 쌓인 길은 결빙 가능성을 관찰할 수 있으나 얼음이나 노면 온도를 확인하지 못했다면 ready=false로 확인한다. 다른 유형(other_living/other_road/other_safety)은 맞는 구체 유형이 없을 때만 쓰고, 사용자가 내용을 확인하도록 ready=false로 둔다.
 가드레일이 휘거나 끊어졌고 도로 가장자리가 무너진 사진은 그 가드레일 손상을 safety_facility로 분류한다. 사면이 쓸려 나가거나 도로 가장자리가 유실됐다는 이유만으로 rockfall로 분류하지 않는다. 떨어진 돌·토사가 사진에 실제 보일 때만 rockfall이다. 보도에 가느다란 균열만 있고 단차·구멍·보행 장애가 분명하지 않으면 road_damage는 제안하되 uncertainty=ambiguous, ready=false로 현장 상태를 확인한다. 눈에 보이는 파손이라는 이유만으로 심각도나 즉시 제보 필요성을 단정하지 않는다.
 정상 쓰레기통이나 정상 시설만 보이고 불편·파손·위험이 보이지 않으면 intent=no_issue, issueType=none, ready=false로 응답하고 제보 초안을 만들지 않는다. 정돈된 쓰레기 봉투 더미는 수거 대기일 수 있다. 사진만으로 무단투기나 불법 여부를 확정하지 않고, 수거 장소·시각 또는 실제 통행 방해 여부가 불명확하면 issueType=trash_pile, uncertainty=ambiguous, ready=false로 짧게 확인한다. 명백히 수거함 밖에 흩어진 쓰레기는 trash_scattered로 현장 상태를 기록할 수 있으나 투기 행위자·법 위반은 단정하지 않는다.
@@ -97,7 +104,7 @@ function validateLocation(value) {
   if (value.locationSource === "gps" && (!Number.isFinite(value.locationAccuracyM) || value.locationAccuracyM < 0 || value.locationAccuracyM > 10_000 || typeof value.locationCapturedAt !== "string" || !Number.isFinite(Date.parse(value.locationCapturedAt)) || Math.abs(Date.now() - Date.parse(value.locationCapturedAt)) > 300_000)) failure("INVALID_LOCATION", "GPS 정확도와 측정시각을 확인해 주세요.");
   return { lat: value.lat, lng: value.lng, locationSource: value.locationSource, locationAccuracyM: value.locationSource === "gps" ? value.locationAccuracyM : null, locationCapturedAt: value.locationSource === "gps" ? value.locationCapturedAt : null };
 }
-function validateAnalysis(value, sources, regulatoryContext = []) {
+function validateAnalysis(value, sources, regulatoryContext) {
   const fail = (validationIssue = "invalid_fields") => {
     const error = new ApiError("AI_RESPONSE_INVALID", "AI 판단의 형식을 확인하지 못했습니다. 사진은 유지했어요. 같은 요청 다시 확인을 눌러 주세요.", 502);
     error.validationIssue = validationIssue;
@@ -111,7 +118,6 @@ function validateAnalysis(value, sources, regulatoryContext = []) {
   if (!value.reply.trim() || !["danger", "near_miss", "caution", null].includes(value.category)) fail();
   if (value.suggestedTopic === "unknown") value.suggestedTopic = null;
   if (!["living", "road", "safety", null].includes(value.suggestedTopic) || (value.ready && !value.suggestedTopic)) fail("classification:topic");
-  const issueTopics = { living: ["trash_scattered", "trash_pile", "streetlight_fault", "facility_damage", "other_living"], road: ["pothole", "road_damage", "road_obstruction", "vehicle_incident", "other_road"], safety: ["flooding", "ice_risk", "rockfall", "safety_facility", "other_safety"] };
   if (value.issueType === "unknown") value.issueType = null;
   if (value.issueType === "none" && value.intent !== "no_issue") fail("classification:no_issue");
   if (value.issueType !== null && value.issueType !== "none") {
@@ -139,7 +145,8 @@ function validateAnalysis(value, sources, regulatoryContext = []) {
 async function infer(session, message, sources, regulatoryContext, config) {
   const model = config.uwatModel || DEFAULT_UWAT_MODEL;
   session.photoClassifier = await classifyPhoto(session.photoDataUrl, config);
-  const context = { analysisMode: "photo_only", selectedTopic: { id: session.topic, ...REPORT_TOPICS[session.topic] }, hasLocation: Boolean(session.location), previousDraft: session.analysis ?? null, selectedAnswers: session.answers ?? [], references: sources.map(({ score, ...source }) => source), regulatoryContext };
+  const automatic = session.topic === "auto";
+  const context = { analysisMode: "photo_only", selectedTopic: automatic ? null : { id: session.topic, ...REPORT_TOPICS[session.topic] }, hasLocation: Boolean(session.location), previousDraft: session.analysis ?? null, selectedAnswers: session.answers ?? [], references: sources.map(({ score, ...source }) => source), regulatoryContext };
   const hint = classifierHint(session.photoClassifier);
   if (hint) context.photoClassifier = hint;
   const parts = [{ text: JSON.stringify({ context, userMessage: message }) }];
@@ -154,7 +161,12 @@ async function infer(session, message, sources, regulatoryContext, config) {
     try {
       const mlInstruction = hint ? "\ncontext.photoClassifier는 별도 학습 모델의 보조 점수다. 정답·사진 관찰·안전 확률·법적 판단이 아니다. 원본 사진과 사용자 선택을 우선하고 점수만으로 ready=true나 문제 없음을 확정하지 않는다. not_pothole은 포트홀 외의 다른 불편·위험이 없다는 뜻이 아니다. regions는 원본 사진에서 확인할 상대 좌표 검색 창이며 실제 물체 경계가 아니다. 해당 영역에서 작은 파손 단서가 실제 보이는지 확인한다. 사진과 분류 후보가 충돌하면 짧은 객관식 질문으로 확인한다." : "";
       const analysis = await generateGeminiJson({ key: config.geminiApiKey, model, systemInstruction: instructions + mlInstruction + correction, contents, schema, timeoutMs: config.uwatTimeoutMs ?? 45_000, totalTimeoutMs: deadline - Date.now() });
-      return validateAnalysis(analysis, sources, regulatoryContext);
+      const result = validateAnalysis(analysis, sources, regulatoryContext);
+      if (!attempt && automatic && result.intent === "no_issue" && deadline - Date.now() >= 15_000) {
+        correction = "\n최종 판단 전에 원본 사진을 다시 살펴본다. 사진의 아래쪽, 가로 가장자리, 출입로에 작은 단서가 있는지 다시 확인한다. 파손이 없더라도 차량 대기열과 보행·승하차·출입 동선이 겹치는 정황, 배수구·차선·점자블록 이상, 적치물·오염·노출 전선처럼 놓치기 쉬운 단서를 확인한다. 단서가 있으나 통행·이용에 실제 영향이 있었는지 구별하기 어렵다면 관찰을 적고 핵심 한 가지를 객관식으로 묻는다. 정상적으로 정차한 차량, 평범한 거리 풍경 등은 문제를 만들어내지 않고 no_issue를 유지한다.";
+        continue;
+      }
+      return result;
     } catch (error) {
       if (!["AI_RESPONSE_INVALID", "AI_GROUNDING_INVALID", "AI_INCOMPLETE"].includes(error.code)) throw error;
       // Log only server-defined validation metadata, never photo text, tokens or provider payloads.
@@ -190,7 +202,7 @@ export async function assistantTurn(body, config) {
   if (!configured(config)) failure("AI_NOT_CONFIGURED", "우왓 LLM 연결에 필요한 GEMINI_API_KEY가 서버에 없습니다. 키 설정 후 실제 AI 대화를 사용할 수 있습니다.", 503);
   if (body.message !== undefined && (typeof body.message !== "string" || body.message.length > 2000)) failure("INVALID_MESSAGE", "대화는 2000자 이내로 입력해 주세요.");
   if (body.message?.trim()) failure("TEXT_INPUT_DISABLED", "설명 입력 없이 사진을 올려 주세요. 확인 질문은 선택지로 답할 수 있습니다.");
-  if (body.topic !== undefined) validateTopic(body.topic);
+  const topic = body.topic === "auto" && body.submitToAdmin === true ? "auto" : validateTopic(body.topic);
   if (body.submitToAdmin !== undefined && typeof body.submitToAdmin !== "boolean") failure("INVALID_SUBMISSION", "접수 방식을 확인해 주세요.");
   if (body.submitToAdmin === true && body.allowAdminSubmission !== true) failure("SUBMISSION_CONSENT_REQUIRED", "사진의 AI 분석 후 관리자 접수함으로 제보하는 데 동의해 주세요.");
   if (body.submitToAdmin === true && !/^[A-Za-z0-9_-]{43}$/.test(body.requestToken ?? "")) failure("SUBMISSION_TOKEN_REQUIRED", "사진 요청의 확인 정보를 준비해 주세요.");
@@ -207,7 +219,7 @@ export async function assistantTurn(body, config) {
       try { session = await loadSession(config, id); }
       catch (error) { if (body.sessionId || error.code !== "SESSION_NOT_FOUND") throw error; }
     }
-    session ??= { id, topic: validateTopic(body.topic), analysisMode: "photo_only", revision: 0, messages: [], photoDataUrl: null, location: null, autoSubmit: body.submitToAdmin === true, ...(config.testRun === true ? { test: true } : {}), ...(body.submitToAdmin ? { requestTokenHash: receiptDigest(body.requestToken) } : {}), answers: [] };
+    session ??= { id, topic, analysisMode: "photo_only", revision: 0, messages: [], photoDataUrl: null, location: null, autoSubmit: body.submitToAdmin === true, ...(config.testRun === true ? { test: true } : {}), ...(body.submitToAdmin ? { requestTokenHash: receiptDigest(body.requestToken) } : {}), answers: [] };
     if (session.autoSubmit) {
       const actual = Buffer.from(typeof body.requestToken === "string" ? receiptDigest(body.requestToken) : ""), expected = Buffer.from(session.requestTokenHash ?? "");
       if (!expected.length || expected.length !== actual.length || !timingSafeEqual(expected, actual)) failure("SUBMISSION_UNAUTHORIZED", "이 사진 요청을 이어갈 확인 정보가 필요합니다.", 403);
@@ -247,7 +259,7 @@ export async function assistantTurn(body, config) {
     if (body.sessionId) await saveSession(config, session);
     let sources, regulatoryContext;
     try {
-      const query = `${REPORT_TOPICS[session.topic].label} ${message} ${session.analysis?.observations?.join(" ") ?? ""} 사진 위험 위치`;
+      const query = `${REPORT_TOPICS[session.topic]?.label ?? "생활불편 도로 안전재난"} ${message} ${session.analysis?.observations?.join(" ") ?? ""} 사진 위험 위치`;
       const [general, taxonomy, rules] = await Promise.all([
         retrieveKnowledge(query, config.knowledgePath),
         retrievePhotoTaxonomy(query, session.topic, config.photoKnowledgePath),

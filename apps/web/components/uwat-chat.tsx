@@ -6,7 +6,7 @@ import { UwatIcon } from "./uwat-icon";
 import { prepareReportPhoto } from "@/lib/report-photo";
 import type { SubmittedReport, UwatReply, UwatLocation } from "@/lib/uwat-types";
 import { useAlertSound } from "@/hooks/use-alert-sound";
-import { reportTopics, sameConversationTopic, type ReportTopic } from "@/lib/report-topics";
+import { reportTopics, type ReportTopic } from "@/lib/report-topics";
 import { reportIssueLabel } from "@/lib/report-issue-types";
 import { PHOTO_CONSENT_KEY, hasPhotoConsent, photoConsentRecord } from "@/lib/photo-consent";
 import { ReportCamera } from "./report-camera";
@@ -17,7 +17,6 @@ export function UwatChat({ open, topic, point, onClose, onPickLocation, onUseCur
   open: boolean; topic: ReportTopic; point: UwatLocation | null; onClose: () => void;
   onPickLocation: () => void; onUseCurrentLocation?: () => void; onClearLocation?: () => void; locationBusy?: boolean; onSaved: (report: SubmittedReport) => void; onAttention: (text: string) => void; onBusyChange: (busy: boolean) => void;
 }) {
-  const topicInfo = reportTopics.find((item) => item.id === topic)!;
   const [messages, setMessages] = useState<Message[]>([]), [photo, setPhoto] = useState<string | null>(null);
   const [reply, setReply] = useState<UwatReply | null>(null), [consent, setConsent] = useState(false);
   const [consentLoaded, setConsentLoaded] = useState(false), [consentSettings, setConsentSettings] = useState(false), [storageNotice, setStorageNotice] = useState("");
@@ -63,15 +62,15 @@ export function UwatChat({ open, topic, point, onClose, onPickLocation, onUseCur
     const image = options.photo ?? photo;
     if (!image) { setError("현장 사진을 먼저 올려 주세요."); return; }
     if (point?.locationSource === "gps" && (!point.locationCapturedAt || Math.abs(Date.now() - Date.parse(point.locationCapturedAt)) > 300_000)) { setError("GPS 위치가 오래됐어요. 현장 위치를 다시 확인하거나 지도에서 골라 주세요."); return; }
-    const requestTopic = topic, session = replyRef.current;
+    const session = replyRef.current;
     requestId.current ??= crypto.randomUUID();
     requestToken.current ??= btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
     busyRef.current = true; setBusy(true); setPaused(false); setError(""); void sound.unlock();
     try {
-      const response = await fetch("/api/v1/assistant/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: requestTopic, requestId: requestId.current, requestToken: requestToken.current, sessionId: !options.fresh && sameConversationTopic(session, requestTopic) ? session?.sessionId : undefined, selection: options.selection, photoDataUrl: image, location: point, allowAiProcessing: true, submitToAdmin: true, allowAdminSubmission: true }) });
+      const response = await fetch("/api/v1/assistant/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: "auto", requestId: requestId.current, requestToken: requestToken.current, sessionId: options.fresh ? undefined : session?.sessionId, selection: options.selection, photoDataUrl: image, location: point, allowAiProcessing: true, submitToAdmin: true, allowAdminSubmission: true }) });
       const value = await response.json() as UwatReply & { error?: { message?: string } };
       if (!response.ok) throw new Error(value.error?.message ?? "접수 결과를 확인하지 못했습니다. 같은 사진으로 다시 확인해 주세요.");
-      if (!sameConversationTopic(value, requestTopic) || (!value.hasPhoto && !value.report)) throw new Error("사진 판단 응답을 확인하지 못했습니다.");
+      if (value?.topic !== "auto" || value.sessionId !== requestId.current || (!value.hasPhoto && !value.report)) throw new Error("사진 판단 응답을 확인하지 못했습니다.");
       setReply(value); replyRef.current = value;
       const selection = session?.question?.options.find((item) => item.id === options.selection?.optionId)?.label;
       setMessages((current) => [...current, { role: "user", text: selection ?? (options.fresh ? "사진으로 제보합니다." : "접수 결과를 다시 확인해 주세요.") }, { role: "assistant", text: value.reply }]);
@@ -92,11 +91,11 @@ export function UwatChat({ open, topic, point, onClose, onPickLocation, onUseCur
     await turn({ photo: prepared, fresh: true });
   };
   const question = reply?.question, working = busy || preparing || locationBusy;
-  return <><div className="uwat-backdrop" hidden={!open} onClick={() => { if (!working) onClose(); }}/><aside ref={panelRef} className="sr-chat uwat-chat uwat-photo-chat" role="dialog" aria-modal="true" aria-label={`우왓 AI ${topicInfo.label} 사진 제보`} hidden={!open} onKeyDown={(event) => {
+  return <><div className="uwat-backdrop" hidden={!open} onClick={() => { if (!working) onClose(); }}/><aside ref={panelRef} className="sr-chat uwat-chat uwat-photo-chat" role="dialog" aria-modal="true" aria-label="우왓 AI 사진 제보" hidden={!open} onKeyDown={(event) => {
     if (event.key === "Escape" && !working) { if (cameraOpen) setCameraOpen(false); else onClose(); }
     if (event.key === "Tab") { const controls = [...(panelRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled):not([hidden]),summary,a[href]') ?? [])].filter((element) => element.getClientRects().length > 0); const first = controls[0], last = controls.at(-1); if (event.shiftKey && (document.activeElement === first || document.activeElement === resultRef.current)) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } }
   }}>
-    <header><span className="sr-chat-face"><UwatIcon size={39}/></span><div><strong>우왓 <span className="uwat-topic">{topicInfo.label}</span></strong><small>사진 한 장에서 관리자 접수까지</small></div><button ref={closeRef} type="button" disabled={working} className="sr-icon-button" onClick={onClose} aria-label="우왓 닫기"><X size={21}/></button></header>
+    <header><span className="sr-chat-face"><UwatIcon size={39}/></span><div><strong>우왓</strong><small>사진 한 장에서 관리자 접수까지</small></div><button ref={closeRef} type="button" disabled={working} className="sr-icon-button" onClick={onClose} aria-label="우왓 닫기"><X size={21}/></button></header>
     <div className="uwat-state" role="status" aria-live="polite"><span>{preparing ? "사진을 준비하고 있어요" : busy ? "사진을 판단하고 관리자 접수를 준비하고 있어요" : paused ? "답변을 기다리고 있어요" : reply?.phase === "submitted" ? "관리자 접수함에 접수됐어요" : question ? "답변을 고르면 제보를 이어갑니다" : "사진을 올리면 AI 판단 후 바로 접수해요"}</span>{working ? <span className="uwat-spinner" aria-hidden="true"/> : <span className="uwat-state-dot" aria-hidden="true"/>}</div>
     <div className="sr-chat-messages uwat-messages" ref={bodyRef}>
       {open && cameraOpen ? <ReportCamera onClose={() => setCameraOpen(false)} onNativeCamera={() => cameraFileRef.current?.click()} onPhoto={(file) => { setCameraOpen(false); void setPhotoFile(file); }}/> : <>

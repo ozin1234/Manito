@@ -232,14 +232,14 @@ test("RAG retrieves from the corpus and notices a reviewed corpus update", async
 
 test("photo taxonomy retrieval keeps no-issue rules and the selected field's complete decision cards", async () => {
   const expected = {
-    living: ["photo-trash-scattered", "photo-streetlight", "photo-facility"],
-    road: ["photo-pothole", "photo-road-damage", "photo-obstruction"],
-    safety: ["photo-flooding", "photo-ice", "photo-rockfall", "photo-safety-facility"],
+    living: ["photo-trash-scattered", "photo-streetlight", "photo-facility", "photo-living-environment"],
+    road: ["photo-pothole", "photo-road-damage", "photo-obstruction", "photo-vehicle-access", "photo-accessibility-markings"],
+    safety: ["photo-flooding", "photo-ice", "photo-rockfall", "photo-safety-facility", "photo-additional-hazards"],
   };
   for (const [topic, ids] of Object.entries(expected)) {
     const rows = await retrievePhotoTaxonomy("사진 위험 위치", topic);
     const got = new Set(rows.map((row) => row.id));
-    assert.equal(rows.length, 13);
+    assert.equal(rows.length, 17);
     assert.equal(got.size, rows.length);
     for (const id of ["photo-taxonomy-overview", "photo-none", "photo-uncertain-other", ...ids]) assert.ok(got.has(id), `${topic} is missing ${id}`);
     assert.ok(rows.every((row) => row.authority === "product" && !row.url));

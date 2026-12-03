@@ -101,6 +101,38 @@
     "authority": "product",
     "url": null,
     "checkedAt": "2026-11-24",
-    "text": "사진에 여러 문제가 함께 보이고 주된 문제가 불명확하면 명백한 대상·상태를 먼저 관찰하고 짧은 확인 질문을 한다. 12개 구체 유형 중 어느 것도 맞지 않으면 분야별 other_living/other_road/other_safety로 제안하되 ready=false로 사용자 확인을 요청한다. 보이지 않는 위험이나 법적 사실을 만들어 유형을 채우지 않는다."
+    "text": "사진에 여러 문제가 함께 보이고 주된 문제가 불명확하면 관찰 사실을 먼저 적고 유형 판단을 좌우하는 확인 질문 한 개를 한다. 이미 보이는 사실이나 단순한 지역·기관 선택을 묻지 않는다. 기존 분류로 특정하기 어려우면 기타 후보로 남기고 자동 접수를 보류한다. 보이지 않는 위험이나 법적 사실을 만들어 유형을 채우지 않는다."
+  },
+  {
+    "id": "photo-vehicle-access",
+    "title": "정차 차량 줄로 인한 보행·출입·승하차 공간 이용 방해",
+    "authority": "product",
+    "url": null,
+    "checkedAt": "2026-12-03",
+    "text": "정차 차량 또는 택시 줄이 상점 출입구·보행로·횡단보도·승하차 공간 근처까지 이어지면 포트홀 유무와 별개로 통행 영향을 살핀다. 보행 공간이나 출입구가 물리적으로 막힌 것이 명확하면 road/vehicle_access_obstruction, 버스·택시 승하차 공간 이용이 직접 방해되면 road/transit_stop_obstruction. 경계와 실제 이용 방해가 안 보이면 '차량 줄 때문에 어느 곳을 이용하기 어려웠나요?'라고 묻고 보행로·상점 출입구, 차도, 승하차 공간, 방해 없었음·확인 불가를 비교한다. 답으로 확인한 사실은 사진에서 본 사실과 분리한다. 정상 대기 차량만 보이면 no_issue. 번호판, 불법 주정차, 범위 위반을 단정하지 않는다."
+  },
+  {
+    "id": "photo-accessibility-markings",
+    "title": "이동편의시설 가림과 차선·승강장 노면표시 마모",
+    "authority": "product",
+    "url": null,
+    "checkedAt": "2026-12-03",
+    "text": "점자블록·휠체어 경사로·보행 턱낮춤 구간이 차량이나 물건으로 막혀 있으면 road/accessibility_obstruction. 차선·횡단보도·승강장 안내 표시 자체가 벗겨지거나 거의 지워졌으면 road/road_markings. 차량·그림자 때문에 표지만 가려져 있으면 도색이 마모됐다고 확정하지 않는다."
+  },
+  {
+    "id": "photo-living-environment",
+    "title": "공공장소 위생, 누수, 동물·소음·악취 불편",
+    "authority": "product",
+    "url": null,
+    "checkedAt": "2026-12-03",
+    "text": "공용 시설이나 공공장소의 눈에 띄는 오염은 living/sanitation, 시설에서 지속적으로 물이 흐르는 단서나 새는 배관은 living/water_leak 후보. 정상 청소·빗물과 구별한다. 악취·소음·반복 여부는 사진으로 확인할 수 없어 시각적 단서가 있고 실제 불편 여부가 중요한 때만 객관식으로 묻는다. 정상 동물 출현만으로 제보하지 않는다. 동물로 인한 관찰 가능한 불편이 있으면 living/animal_nuisance 후보."
+  },
+  {
+    "id": "photo-additional-hazards",
+    "title": "배수로, 낙하·전기·화재 위험",
+    "authority": "product",
+    "url": null,
+    "checkedAt": "2026-12-03",
+    "text": "배수구를 낙엽·쓰레기가 실제 막으면 safety/drainage_blockage, 떨어질 듯 손상된 외벽·간판·수목은 falling_object_risk, 노출돼 늘어진 케이블·파손된 전기함은 electrical_hazard, 화염·연기는 fire_smoke 후보이다. 평범한 나뭇가지, 정상 케이블, 수증기를 위험으로 단정하지 않는다. 화재·구조가 급한 정황이 뚜렷하면 일반 제보 흐름에 머물지 않게 긴급 서비스 이용을 안내한다."
   }
 ]

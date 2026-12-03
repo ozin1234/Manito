@@ -11,7 +11,7 @@ __MOBILE_REPORT_HELPERS__
       safety: { id: 'safety', label: '안전재난', short: '안전재난', desc: '침수, 결빙, 낙석, 안전 시설 이상',       color: '#EA580C', bg: '#FFF4EE' }
     };
     const RISK = { danger: { label: '위험지역', color: '#DC2626' }, near_miss: { label: '아차!지역', color: '#FF5A26' }, caution: { label: '단순주의지역', color: '#D1A839' } };
-    const ISSUE = { trash_scattered: '흩어진 쓰레기', trash_pile: '쓰레기 봉투·폐기물 더미', streetlight_fault: '가로등 고장', facility_damage: '생활 시설물 파손', pothole: '포트홀', road_damage: '노면·보도 파손', road_obstruction: '통행 장애물', vehicle_incident: '차량 사고·파손 정황', flooding: '침수', ice_risk: '결빙 의심', rockfall: '낙석·토사', safety_facility: '안전 시설 이상', other_living: '기타 생활불편', other_road: '기타 도로 불편', other_safety: '기타 안전 우려', none: '확인된 불편 없음' };
+    const ISSUE = { trash_scattered: '흩어진 쓰레기', trash_pile: '쓰레기 봉투·폐기물 더미', streetlight_fault: '가로등 고장', facility_damage: '생활 시설물 파손', pothole: '포트홀', road_damage: '노면·보도 파손', road_obstruction: '통행 장애물', vehicle_incident: '차량 사고·파손 정황', flooding: '침수', ice_risk: '결빙 의심', rockfall: '낙석·토사', safety_facility: '안전 시설 이상', other_living: '기타 생활불편', other_road: '기타 도로 불편', other_safety: '기타 안전 우려', sanitation: '공공장소 오염·위생', water_leak: '시설 누수·오수 유출', noise_odor: '소음·악취', animal_nuisance: '동물 관련 불편', vehicle_access_obstruction: '차량 통행·출입 방해', transit_stop_obstruction: '승강장 이용 방해', accessibility_obstruction: '이동편의시설 통행 방해', road_markings: '노면표시 마모', drainage_blockage: '빗물받이·배수로 막힘', falling_object_risk: '수목·시설물 낙하 우려', electrical_hazard: '전선·전기시설 위험', fire_smoke: '화염·연기', none: '확인된 불편 없음' };
     const STATUS = { unassigned: '미배정', reviewing: '검토 중', assigned: '담당 배정', in_progress: '처리 중', resolved: '조치 기록', closed: '관리 종료' };
     const MY_KEY = 'kroad-my-reports-v1';
     const REGION_CENTER = { '춘천시': [37.8813, 127.7299], '강릉시': [37.752, 128.8756] };
@@ -28,7 +28,7 @@ __MOBILE_REPORT_HELPERS__
     const regionName = (r) => (r === 'all' ? '지역 전체' : r);
 
     function freshReport() {
-      return { topic: 'road', base: null, strokes: [], brushOn: false, point: null, locBusy: false, consent: savedPhotoConsent(), busy: false, preparing: false,
+      return { base: null, strokes: [], brushOn: false, point: null, locBusy: false, consent: savedPhotoConsent(), busy: false, preparing: false,
         reply: null, result: null, error: '', requestId: null, requestToken: null, sentPhoto: null, paused: false, messages: [], checks: [false, false, false] };
     }
     const state = {
@@ -493,10 +493,8 @@ __COMMON_UI__
     /* ---------------- SCREEN 2: 우왓 사진 제보 (components/uwat-chat.tsx 흐름) ---------------- */
     function reportStep() {
       const rp = state.report;
-      if (rp.result) return 4;
-      if (!rp.base) return 1;
-      if (!rp.topic) return 2;
-      return rp.busy || rp.reply ? 4 : 3;
+      if (rp.result || rp.busy || rp.reply) return 3;
+      return rp.base ? 2 : 1;
     }
     function renderReport() {
       const rp = state.report, cur = reportStep();
@@ -506,26 +504,21 @@ __COMMON_UI__
       const el = document.getElementById('reportLiveStatus');
       if (el.textContent !== live) el.textContent = live; // 바뀔 때만 써서 같은 안내를 되풀이해 읽지 않게
       document.getElementById('reportLiveDot').className = working ? 'spin-smooth w-3.5 h-3.5 rounded-full border-2 border-[#315DE5] border-t-transparent' : 'w-2 h-2 rounded-full bg-[#315DE5]';
-      const steps = ['사진 올리기 & 가림', '제보 분야 확인', '현장 위치 (선택)', 'AI 분석 및 접수'];
+      const steps = ['사진 올리기 & 가림', '현장 위치 (선택)', 'AI 자동 분류 · 접수'];
       document.getElementById('reportStepper').innerHTML = steps.map((t, idx) => {
-        const n = idx + 1, active = n === cur, done = n < cur || (rp.result && n === 4);
+        const n = idx + 1, active = n === cur, done = n < cur || Boolean(rp.result);
         return `
           <div class="flex items-center gap-2 sm:gap-3" ${active ? 'aria-current="step"' : ''}>
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[12.5px] font-bold ${active ? 'bg-[#1E40AF] text-white border-[#1E40AF]' : (done ? 'bg-[#EEF4FF] text-[#1E40AF] border-[#D4E2FF]' : 'bg-white text-[#64748B] border-[#E5EAF2]')}">
               <span class="tabular w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold ${active ? 'bg-white text-[#1E40AF]' : (done ? 'bg-[#315DE5] text-white' : 'bg-[#F1F5F9] text-[#64748B]')}">0${n}</span>
               <span>${t}</span>
             </div>
-            ${idx < 3 ? `<div class="hidden md:block w-8 h-px ${done ? 'bg-[#315DE5]' : 'bg-[#CBD5E1]'}"></div>` : ''}
+            ${idx < steps.length - 1 ? `<div class="hidden md:block w-8 h-px ${done ? 'bg-[#315DE5]' : 'bg-[#CBD5E1]'}"></div>` : ''}
           </div>`;
       }).join('');
       const body = document.getElementById('reportBody');
       if (rp.result) renderReportResult(body); else renderReportStudio(body);
     }
-    const catIconSvg = (id) => id === 'road'
-      ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" d="M7 20L9.5 4M17 20L14.5 4M12 6.5V9M12 12V14.5M12 17.5V20"/></svg>`
-      : id === 'living'
-        ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/></svg>`
-        : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4L20.5 19H3.5L12 4zM12 10v4m0 3h.01"/></svg>`;
 
     function setPhotoConsent(granted) {
       state.report.consent = granted;
@@ -579,7 +572,7 @@ __COMMON_UI__
     function renderReportStudio(container) {
       const rp = state.report, reply = rp.reply, q = reply?.question, lock = rp.busy || rp.locBusy || rp.preparing;
       const statusWarn = state.status && (!state.status.configured || state.status.analysisMode !== 'photo_only');
-      const ready = rp.consent && rp.base && rp.topic && !lock && !statusWarn;
+      const ready = rp.consent && rp.base && !lock && !statusWarn;
       setHtml(container, `
         ${reply ? renderReplyBlock(reply, q, lock) : ''}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -618,16 +611,6 @@ __COMMON_UI__
 
           <div class="lg:col-span-6 bg-white border border-[#E5EAF2] rounded-2xl p-5 sm:p-6 shadow-card space-y-5">
             <h2 class="text-[16px] font-extrabold text-[#0F172A]">제보 세부 정보</h2>
-            <div>
-              <div class="text-[12.5px] font-bold text-[#475569] mb-2.5">제보 분야 선택 <span class="font-medium text-[#94A3B8]">· AI가 사진을 보고 다시 확인해요</span></div>
-              <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="제보 분야">
-                ${Object.values(TOPICS).map((t) => { const on = rp.topic === t.id; return `
-                  <button type="button" role="radio" aria-checked="${on}" data-fk="topic-${t.id}" ${lock ? 'disabled' : ''} onclick="selectTopic('${t.id}')" class="no-select text-left p-3.5 rounded-xl border transition-all space-y-2 disabled:opacity-60 ${on ? 'bg-[#EEF4FF]/70 border-[#315DE5] ring-2 ring-[#315DE5]/15' : 'bg-white border-[#E5EAF2] hover:border-[#CBD5E1]'}">
-                    <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:${t.bg}; color:${t.color};">${catIconSvg(t.id)}</div>
-                    <div><div class="text-[13.5px] font-extrabold text-[#0F172A]">${t.label}</div><div class="hidden sm:block text-[11px] text-[#64748B] mt-0.5 leading-snug">${t.desc}</div></div>
-                  </button>`; }).join('')}
-              </div>
-            </div>
 
             <div class="space-y-2.5">
               <div class="text-[12.5px] font-bold text-[#475569]">현장 위치 <span class="font-medium text-[#94A3B8]">· 선택</span></div>
@@ -656,7 +639,7 @@ __COMMON_UI__
                 <span>${rp.busy ? '우왓 AI가 판단하고 있어요…' : (rp.paused && q?.kind === 'clarify') ? '선택지 다시 확인' : (reply || rp.requestId) ? '같은 요청 다시 확인' : '우왓 AI로 분석 · 접수하기'}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/></svg>
               </button>
-              <p class="text-[11.5px] text-[#64748B]">${!rp.base ? '먼저 현장 사진을 올려 주세요.' : !rp.topic ? '제보 분야를 골라 주세요.' : !rp.consent ? '동의해야 접수할 수 있어요.' : '판단이 분명하면 바로 관리자 접수함에 접수돼요. 모호하면 짧은 질문을 드려요.'} 안전한 장소에서 제보해 주세요. AI 판단은 현장 확인을 대신하지 않아요. 확인이 필요하면 알림음으로 알려요.</p>
+              <p class="text-[12px] text-[#64748B]">${!rp.base ? '우왓이 사진에서 제보 분야와 유형을 찾아요.' : !rp.consent ? '동의해야 접수할 수 있어요.' : '우왓이 분야와 유형을 정하고, 사진만으로 판단이 어려울 때만 선택지로 확인해요.'} 안전한 장소에서 제보해 주세요.</p>
               <div class="flex flex-wrap items-center gap-2"><button type="button" data-fk="sound" ${lock ? 'disabled' : ''} onclick="unlockSound().then((ok) => { if (ok) notifySound(); renderReport(); })" class="no-select h-9 px-3 rounded-xl border border-[#E5EAF2] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-bold text-[#475569] disabled:opacity-45">${state.soundReady ? '알림음 확인' : '알림음 준비'}</button>${state.soundNote ? `<p role="status" class="text-[11.5px] font-semibold text-[#926F32]">${esc(state.soundNote)}</p>` : ''}</div>
             </div>
           </div>
@@ -706,21 +689,13 @@ __COMMON_UI__
         if (!file.type.startsWith('image/')) throw new Error('사진 파일을 선택해 주세요.');
         if (file.size > 12 * 1024 * 1024) throw new Error('원본 사진은 12MB 이하로 선택해 주세요.');
         const bmp = await createImageBitmap(file);
-        const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+        const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
         const c = document.createElement('canvas');
         c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
         c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
         Object.assign(rp, { base: c, strokes: [], brushOn: false, reply: null, sentPhoto: null, requestId: null, requestToken: null, paused: false, messages: [], unsure: false });
       } catch (err) { rp.error = err?.message || '사진을 읽지 못했습니다. 다른 사진을 골라 주세요.'; }
       finally { rp.preparing = false; }
-      renderReport();
-    }
-    function selectTopic(id) {
-      const rp = state.report;
-      if (rp.busy || rp.preparing || rp.topic === id) return;
-      if (rp.unsure) { rp.error = UNSURE_MSG; return renderReport(); } // 이미 접수됐을 수 있는 요청을 조용히 버리지 않게
-      rp.topic = id;
-      if (rp.reply || rp.requestId) Object.assign(rp, { reply: null, sentPhoto: null, requestId: null, requestToken: null, paused: false, error: '', messages: [] }); // 분야가 바뀌면 새 대화(서버가 요청을 분야에 묶음)
       renderReport();
     }
     function toggleMosaicBrush() { state.report.brushOn = !state.report.brushOn; renderReport(); }
@@ -768,7 +743,7 @@ __COMMON_UI__
       if (rp.busy || rp.preparing) return;
       rp.error = '';
       if (!rp.consent) { rp.error = '사진의 AI 분석과 관리자 접수함 제보에 먼저 동의해 주세요.'; renderReport(); return; }
-      if (!rp.base || !rp.topic) { rp.error = '현장 사진과 제보 분야를 먼저 골라 주세요.'; renderReport(); return; }
+      if (!rp.base) { rp.error = '현장 사진을 먼저 골라 주세요.'; renderReport(); return; }
       if (rp.point?.locationSource === 'gps' && (!rp.point.locationCapturedAt || Math.abs(Date.now() - Date.parse(rp.point.locationCapturedAt)) > 300000)) { rp.error = 'GPS 위치가 오래됐어요. 현장 위치를 다시 확인하거나 지도에서 골라 주세요.'; renderReport(); return; }
       rp.busy = true; renderReport(); // await 전에 잠가 연타·선택지 연속 누름으로 요청이 겹치지 않게
       void unlockSound();
@@ -787,7 +762,7 @@ __COMMON_UI__
         const fresh = !rp.requestId;
         rp.requestId ??= crypto.randomUUID(); rp.requestToken ??= randomToken();
         rp.sentPhoto = photo; rp.paused = false;
-        const topic = rp.topic, session = rp.reply;
+        const topic = 'auto', session = rp.reply;
         openModal(`
           <div class="py-4 text-center space-y-4" role="status">
             <div class="w-12 h-12 rounded-2xl bg-[#EEF4FF] text-[#315DE5] mx-auto flex items-center justify-center"><svg class="spin-smooth" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 3a9 9 0 109 9"/></svg></div>
@@ -804,7 +779,7 @@ __COMMON_UI__
           error.code = value?.error?.code;
           throw error;
         }
-        if (value?.topic !== topic || (!value.hasPhoto && !value.report)) throw new Error('사진 판단 응답을 확인하지 못했습니다.');
+        if (value?.topic !== topic || value.sessionId !== rp.requestId || (!value.hasPhoto && !value.report)) throw new Error('사진 판단 응답을 확인하지 못했습니다.');
         ok = true; rp.unsure = false;
         const said = selection ? session?.question?.options.find((o) => o.id === selection.optionId)?.label : fresh ? '사진으로 제보합니다.' : '접수 결과를 다시 확인해 주세요.';
         rp.messages = [...(fresh ? [] : rp.messages), { role: 'user', text: said || '답변을 골랐어요.' }, { role: 'assistant', text: value.reply }];
@@ -870,7 +845,7 @@ __COMMON_UI__
           </div>
         </div>`);
     }
-    function resetForNewReport() { const { consent, topic } = state.report; state.report = freshReport(); Object.assign(state.report, { consent, topic }); renderReport(); }
+    function resetForNewReport() { const { consent } = state.report; state.report = freshReport(); state.report.consent = consent; renderReport(); }
     function copyOutOfScopeText() {
       const rp = state.report, obs = rp.reply?.analysis?.observations || [];
       const text = ['[현장 신고 참고]', ...obs.map((o) => `- ${o}`), `위치: ${hasLoc(rp.point) ? `${rp.point.lat.toFixed(5)}, ${rp.point.lng.toFixed(5)}` : '현장 위치를 적어 주세요'}`, '(사진은 직접 첨부해 주세요 · K-ROAD 우왓 AI가 정리한 참고 문구)'].join('\n');
