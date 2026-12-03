@@ -214,3 +214,26 @@ test("reporters see current processing status while internal notes and private u
   const updates = await (await call(config, "case-progress")).json(); assert.ok(!updates.updates.some((row) => row.caseId === result.report.id));
   assert.equal((await (await call(config, "reports/tracking", { receipts: [receipt] })).json()).reports[0].progress.status, "in_progress");
 }));
+
+test("citizen inbox keeps notes private and delivers each public reply once", async () => fixture(async config => {
+  globalThis.fetch = async () => provider(ready());
+  const { report } = await (await call(config, "assistant/chat", input())).json();
+  const path = "admin/cases/" + report.id, session = await admin(config);
+  const receipt = { receipts: [{ id: report.id, receiptToken: report.receiptToken }] };
+  const note = { revision: 0, status: "unassigned", department: "", assignee: "", note: "담당자 인계 전용 메모", publish: false };
+  assert.equal((await call(config, path, note)).status, 401);
+  const saved = await (await call(config, path, note, session)).json();
+  assert.equal(saved.case.management.history[0].note, note.note);
+  const reply = { ...note, revision: 1, publish: true, publicKind: "request", publicMessage: "촬영하신 곳 근처의 도로 이름을 알려주세요.", requestId: randomUUID() };
+  assert.equal((await call(config, path, reply, session)).status, 200);
+  const retry = await (await call(config, path, reply, session)).json();
+  assert.equal(retry.case.management.revision, 2);
+  assert.equal(retry.case.management.history.at(-1).publicKind, "request");
+  assert.equal((await call(config, path, { ...reply, publicMessage: "다른 내용으로 바꾼 안내입니다." }, session)).status, 409);
+  assert.equal((await call(config, path, note, session)).status, 409);
+  const tracked = await (await call(config, "reports/tracking", receipt)).json();
+  assert.deepEqual(tracked.reports[0].progress.timeline.map(event => event.message), [reply.publicMessage]);
+  for (const data of [tracked, await (await call(config, "case-progress")).json()]) {
+    assert.ok(!JSON.stringify(data).includes(note.note));
+  }
+}));
