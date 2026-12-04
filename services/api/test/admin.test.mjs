@@ -67,6 +67,27 @@ test("community reports share management flow and expose only explicitly publish
   assert.ok(!JSON.stringify(report).includes("내부 담당자")); assert.ok(!JSON.stringify(report).includes("외부에 노출하지 않는 메모"));
 }));
 
+test("a secondary admin preserves existing sessions and has independent credentials", async () => environment(async (config) => {
+  const primaryToken = await login(config);
+  const secondaryPassword = "Test-second-account-2026";
+  const updated = {
+    ...config,
+    secondaryAdminUsername: "second-admin",
+    secondaryAdminPasswordHash: hashAdminPassword(secondaryPassword)
+  };
+  const signIn = await call(updated, "admin/login", "POST", { username: "second-admin", password: secondaryPassword });
+  assert.equal(signIn.status, 200);
+  const { token, user } = await signIn.json();
+  assert.equal(user, "second-admin");
+  assert.equal((await call(updated, "admin/session", "GET", undefined, primaryToken)).status, 200);
+  assert.equal((await call(updated, "admin/cases", "GET", undefined, token)).status, 200);
+  assert.equal((await call(updated, "admin/login", "POST", { username: "second-admin", password })).status, 401);
+  const rotated = { ...updated, secondaryAdminPasswordHash: hashAdminPassword("Test-second-account-rotated") };
+  assert.equal((await call(rotated, "admin/session", "GET", undefined, token)).status, 401);
+  assert.equal((await call(rotated, "admin/session", "GET", undefined, primaryToken)).status, 200);
+}));
+
+
 test("concurrent case changes cannot overwrite each other and repeated login failures are limited", async () => environment(async (config) => {
   const token = await login(config);
   const row = (await (await call(config, "admin/cases", "GET", undefined, token)).json()).cases[0];

@@ -13,6 +13,8 @@ const config = {
   photoMlToken: process.env.KROAD_PHOTO_ML_TOKEN,
   photoMlTimeoutMs: process.env.KROAD_PHOTO_ML_TIMEOUT_MS,
   knowledgePath: process.env.UWAT_KNOWLEDGE_PATH || undefined,
+  secondaryAdminUsername: process.env.KROAD_SECONDARY_ADMIN_USERNAME,
+  secondaryAdminPasswordHash: process.env.KROAD_SECONDARY_ADMIN_PASSWORD_HASH,
   adminUsername: process.env.KROAD_ADMIN_USERNAME,
   adminPasswordHash: process.env.KROAD_ADMIN_PASSWORD_HASH,
   adminSessionSecret: process.env.KROAD_ADMIN_SESSION_SECRET,
