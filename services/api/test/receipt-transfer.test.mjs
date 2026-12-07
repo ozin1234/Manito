@@ -74,6 +74,6 @@ test("the reporter can leave a classification note that only admins see", async 
   const token = (await (await call(config, "admin/login", { username: "test-admin", password: "test-password-only" })).json()).token;
   const row = (await (await call(config, "admin/cases", undefined, { session: token })).json()).cases.find((c) => c.id === a.id);
   assert.equal(row.reporterCorrection.note, "도로가 아니라 인도 문제예요");
-  assert.deepEqual(row.location, { lat: location.lat, lng: location.lng });
+  assert.deepEqual(row.location, { lat: location.lat, lng: location.lng, source: "map" });
   assert.equal((await (await call(config, "reports")).json()).reports.length, 0);
 }));

@@ -57,25 +57,40 @@ function photoBlock(row, demo) {
   }
   return '';
 }
-function locationText(row) {
+export function locationPresentation(row) {
   const location = row.location;
-  if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng)) {
-    return row.origin === 'public_board' ? row.region || '지역 미표시' : '위치 확인 필요';
+  if (row.locationStatus === 'pending' || !location || !Number.isFinite(location.lat)
+    || !Number.isFinite(location.lng) || location.lat < 33 || location.lat > 39
+    || location.lng < 124 || location.lng > 132) {
+    return { label: row.origin === 'public_board' ? row.region || '지역 미표시' : '위치 확인 필요', url: null, details: [] };
   }
-  const region = row.region && row.region !== '현장 위치 제공' ? row.region + ' · ' : '';
-  return region + location.lat.toFixed(5) + ', ' + location.lng.toFixed(5);
+  const lat = location.lat.toFixed(6), lng = location.lng.toFixed(6);
+  const details = [];
+  if (location.source === 'gps') {
+    details.push('기기 GPS');
+    if (Number.isFinite(location.accuracyM) && location.accuracyM >= 0) details.push(`기기 추정 오차 약 ${Math.ceil(location.accuracyM)}m`);
+    if (prettyTime(location.capturedAt)) details.push(`${prettyTime(location.capturedAt)} 측정`);
+  } else if (location.source === 'map') {
+    details.push('제보자가 지도에서 선택');
+  } else {
+    details.push('위치 출처 정보 없음');
+  }
+  return { label: `${lat}, ${lng}`, url: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`, details };
 }
 function evidenceBlock(row, demo) {
   const photo = photoBlock(row, demo);
   const source = sourceUrl(row.sourceUrl);
   const submission = row.submission;
+  const location = locationPresentation(row);
   const details = [row.summary, row.description].filter((text, index, all) => text && all.indexOf(text) === index);
   return `<section class="detail-evidence" aria-label="제보 내용">
     ${photo ? `<figure class="detail-figure">${photo}<figcaption>${icon('camera')}${demo ? '예시 현장 사진' : '현장 사진'}</figcaption></figure>` : ''}
     <div class="detail-meta">
-      <span>${icon('pin')} ${esc(locationText(row))}</span>
+      <span>${icon('pin')} ${esc(location.label)}</span>
       ${prettyTime(row.receivedAt || row.postedAt) ? `<span>${icon('clock')} ${esc(prettyTime(row.receivedAt || row.postedAt))}${submission ? ' 접수' : ' 게시'}</span>` : ''}
     </div>
+    ${location.url ? `<div class="detail-location"><span>${esc(location.details.join(' · '))}</span><a href="${esc(location.url)}" target="_blank" rel="noopener noreferrer">현장 지도 열기 ${icon('external')}</a></div>` : ''}
+    ${!location.url && submission && row.visibility === 'private' ? '<div class="detail-location"><button type="button" class="button detail-request-location">시민 대화에서 현장 위치 확인</button></div>' : ''}
     <div class="detail-evidence-copy">
       <div class="detail-section-heading"><h3>${submission ? 'AI 사진 분석' : '자료 내용'}</h3>
         ${submission ? `<span class="detail-mode">${submission.confirmation === 'multiple_choice' ? '객관식 확인 후 접수' : '사진 자동 판단'}</span>` : ''}
@@ -111,7 +126,7 @@ function formBlock(row) {
     <div class="detail-section-heading"><h3>업무 처리</h3><span class="detail-private">${icon('lock')} 관리자 전용</span></div>
     <label>처리 상태<select name="status">${[state.status, ...(transitions[state.status] || [])].map(value => `<option value="${esc(value)}">${esc(statusName(value))}</option>`).join('')}</select></label>
     <div class="detail-pair">
-      <label>담당 부서<input name="department" maxlength="80" value="${esc(state.department)}" placeholder="부서명" autocomplete="off"></label>
+      <label>담당 부서<input name="department" maxlength="80" value="${esc(state.department)}" placeholder="부서명" autocomplete="off">${!state.department && row.topic === 'road' ? '<small>배정 전 도로의 관리 주체와 담당 부서를 확인해 주세요.</small>' : ''}</label>
       <label>담당자<input name="assignee" maxlength="80" value="${esc(state.assignee)}" placeholder="담당자 이름" autocomplete="off"></label>
     </div>
     <label>내부 처리 메모<textarea name="note" maxlength="2000" required rows="4" placeholder="검토 내용과 변경 사유를 기록하세요."></textarea><small>관리자만 확인할 수 있습니다.</small></label>
@@ -169,7 +184,9 @@ export function showCaseDialog({ row, demo = false, onSave, onOpen, priority, on
       </div><button type="button" class="button detail-talk">시민 대화 열기</button><button type="button" class="detail-close" aria-label="민원 상세 닫기" autofocus>${icon('close')}</button></header>
       <div class="detail-body"><div class="detail-left">${evidenceBlock(current, demo)}${historyBlock(current)}</div>${formBlock(current)}</div>
     </div>`;
-    dialog.querySelector('.detail-talk').onclick=()=>{dialog.close();onConversation?.();};
+    for (const button of dialog.querySelectorAll('.detail-talk, .detail-request-location')) {
+      button.onclick = () => { dialog.close(); onConversation?.(); };
+    }
     const form = dialog.querySelector('form');
     const fields = form.elements;
     const close = dialog.querySelector('.detail-close');

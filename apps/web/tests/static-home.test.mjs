@@ -8,7 +8,7 @@ const source = readFileSync(new URL('../k-road/app.js', import.meta.url), 'utf8'
 function app(fetcher = async () => Response.json({ reports: [], unavailable: [] })) {
   const storage = new Map(), nodes = new Map(), listeners = {};
   const document = { addEventListener() {}, getElementById(id) { if (!nodes.has(id)) nodes.set(id, { textContent: id === 'publicComplaints' ? '{"records":[]}' : '{"locations":[]}' }); return nodes.get(id); } };
-  const context = vm.createContext({ document, navigator: {}, window: { addEventListener(name, fn) { listeners[name] = fn; } }, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }, fetch: fetcher, AbortController, AbortSignal, Response, File, Blob, console, setTimeout, clearTimeout });
+  const context = vm.createContext({ document, navigator: {}, window: { setInterval() {}, addEventListener(name, fn) { listeners[name] = fn; } }, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }, fetch: fetcher, AbortController, AbortSignal, Response, File, Blob, console, setTimeout, clearTimeout });
   vm.runInContext(source + '\nrenderActiveScreen = () => {}; renderReport = () => {}; showToast = () => {}; openModal = () => {}; globalThis.qa = { state, mobileReport, freshReport, setPhotoConsent, refreshMyPage, cancelMyTracking, openReportCamera, closeReportCamera };', context);
   return { ...context.qa, context, storage, nodes, listeners };
 }
@@ -47,4 +47,21 @@ test('closing the camera before permission resolves releases the late stream wit
   resolve({ getTracks: () => [{ stop() { stopped++; } }] }); await opening;
   assert.equal(stopped, 1); assert.equal(constraints.audio, false); assert.equal(constraints.video.facingMode.ideal, 'environment');
   assert.equal(a.nodes.has('reportCameraVideo'), false);
+});
+
+test('a published case message shows an in-page alert only when it changes', async () => {
+  const [row] = receipts;
+  const initial = { caseId: row.id, status: 'reviewing', updatedAt: row.createdAt };
+  let progress = initial;
+  const a = app(async () => Response.json({ reports: [{ report: row, progress }], unavailable: [] }));
+  const notices = [];
+  a.context.showToast = message => notices.push(message);
+  a.state.screen = 'my';
+  a.state.receipts = [row];
+  await a.refreshMyPage();
+  assert.deepEqual(notices, []);
+  progress = { ...initial, timeline: [{ updatedAt: '2026-12-01T00:00:00Z', message: '촬영한 장소를 지도에서 확인해 주세요.' }] };
+  await a.refreshMyPage();
+  await a.refreshMyPage();
+  assert.deepEqual(notices, ['담당자가 새 안내를 보냈어요.']);
 });

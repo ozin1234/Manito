@@ -194,3 +194,6 @@
   .detail-dialog { width: 100%; max-height: 100dvh; border-radius: 0; }
   .detail-dialog .detail-photo { max-height: none; }
 }
+
+.detail-location { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 0 16px 12px; color: var(--detail-muted); font-size: 13px; }
+.detail-location a { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; text-decoration: underline; }

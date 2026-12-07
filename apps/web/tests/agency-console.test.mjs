@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {accidentZones, accidentMeta, findAccidentZone} from '../public/agency-console/accident-data.mjs';
 import {regionsPage} from '../public/agency-console/regions.mjs';
 import {conversation} from '../public/agency-console/conversation-model.mjs';
+import {locationPresentation} from '../public/agency-console/case-detail.mjs';
 
 test('2025 Daegu risk markers and list cover all nine districts including Gunwi', () => {
   assert.equal(accidentMeta.zoneCount, 27);
@@ -31,4 +32,15 @@ test('private note is absent from citizen dialogue and public requests await a r
   const reply = conversation({...row, reporterCorrection:{note:'남쪽 출입구입니다.',at:'2026-11-24T11:00:00Z'}});
   assert.equal(reply.state, 'needs');
   assert.equal(reply.last.author, 'citizen');
+});
+
+test('only provided locations get a map pin and GPS precision is shown as an estimate', () => {
+  const point = {lat:37.44983, lng:129.16502};
+  const gps = locationPresentation({location:{...point, source:'gps', accuracyM:120.3}});
+  assert.equal(new URL(gps.url).searchParams.get('mlat'), '37.449830');
+  assert.deepEqual(gps.details, ['기기 GPS', '기기 추정 오차 약 121m']);
+  assert.deepEqual(locationPresentation({location:{...point, source:'map', accuracyM:10}}).details, ['제보자가 지도에서 선택']);
+  assert.equal(locationPresentation({locationStatus:'pending', location:point}).url, null);
+  assert.equal(locationPresentation({origin:'public_board', region:'삼척시'}).url, null);
+  assert.equal(locationPresentation({location:{lat:0, lng:129}}).url, null);
 });

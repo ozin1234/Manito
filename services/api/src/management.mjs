@@ -4,6 +4,7 @@ import path from "node:path";
 import { ApiError } from "./errors.mjs";
 import { listReports } from "./reports.mjs";
 import { validateTopic } from "./topics.mjs";
+import { validPoint } from "./geo.mjs";
 
 import feed from "./public-complaints.json" with { type: "json" };
 const busy = new Set();
@@ -16,8 +17,19 @@ async function stored(config, id) {
   try { return JSON.parse(await readFile(path.join(folder(config), `${id}.json`), "utf8")); }
   catch (error) { if (error.code === "ENOENT") return null; throw error; }
 }
+function caseLocation(report) {
+  if (report.locationStatus === "pending" || !validPoint(report)) return null;
+  const location = { lat: report.lat, lng: report.lng };
+  if (report.locationSource === "map") return { ...location, source: "map" };
+  if (report.locationSource !== "gps") return location;
+  return {
+    ...location, source: "gps",
+    ...(Number.isFinite(report.locationAccuracyM) && report.locationAccuracyM >= 0 ? { accuracyM: report.locationAccuracyM } : {}),
+    ...(typeof report.locationCapturedAt === "string" && Number.isFinite(Date.parse(report.locationCapturedAt)) ? { capturedAt: report.locationCapturedAt } : {})
+  };
+}
 async function sources(config) {
-  const community = (await listReports(config, 1000, { includePrivate: true })).map((report) => ({ id: report.id, topic: report.topic ?? "road", title: report.title, summary: report.summary, description: report.description, issueType: report.issueType, category: report.category, submission: report.submission, visibility: report.visibility, ...(report.test ? { test: true } : {}), ...(report.reporterCorrection ? { reporterCorrection: report.reporterCorrection } : {}), assistant: report.assistant, receivedAt: report.receivedAt, locationStatus: report.locationStatus, postedAt: report.createdAt, region: Number.isFinite(report.lat) && Number.isFinite(report.lng) ? "현장 위치 제공" : "위치 확인 필요", origin: "community", sourceName: report.submission ? "K-ROAD · 사진 AI 제보" : "K-ROAD · 이전 공개 기록", sourceUrl: null, sourceStatus: report.submission ? "관리자 접수함 접수" : "이전 공개 기록", ...(Number.isFinite(report.lat) && Number.isFinite(report.lng) ? { location: { lat: report.lat, lng: report.lng } } : {}), photoUrl: report.visibility === "private" && report.photoAttached ? `/api/admin/cases/${report.id}/photo` : report.photoUrl ?? null }));
+  const community = (await listReports(config, 1000, { includePrivate: true })).map((report) => { const location = caseLocation(report); return { id: report.id, topic: report.topic ?? "road", title: report.title, summary: report.summary, description: report.description, issueType: report.issueType, category: report.category, submission: report.submission, visibility: report.visibility, ...(report.test ? { test: true } : {}), ...(report.reporterCorrection ? { reporterCorrection: report.reporterCorrection } : {}), assistant: report.assistant, receivedAt: report.receivedAt, locationStatus: report.locationStatus, postedAt: report.createdAt, region: location ? "현장 위치 제공" : "위치 확인 필요", origin: "community", sourceName: report.submission ? "K-ROAD · 사진 AI 제보" : "K-ROAD · 이전 공개 기록", sourceUrl: null, sourceStatus: report.submission ? "관리자 접수함 접수" : "이전 공개 기록", ...(location ? { location } : {}), photoUrl: report.visibility === "private" && report.photoAttached ? `/api/admin/cases/${report.id}/photo` : report.photoUrl ?? null }; });
   return [...feed.records.map((row) => ({ ...row, origin: "public_board" })), ...community];
 }
 function join(source, record) {

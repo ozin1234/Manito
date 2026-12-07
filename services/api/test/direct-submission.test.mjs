@@ -260,7 +260,9 @@ test("only the receipt owner can add or correct a private report location withou
   assert.equal(tracked.reports[0].report.locationAccuracyM, 12);
   assert.equal((await (await call(config, "reports")).json()).reports.length, 0);
   const token = await admin(config), cases = (await (await call(config, "admin/cases", undefined, token)).json()).cases;
-  assert.equal(cases.find((row) => row.id === result.report.id).location.lat, location.lat);
+  assert.deepEqual(cases.find((row) => row.id === result.report.id).location, {
+    lat: location.lat, lng: location.lng, source: "gps", accuracyM: 12, capturedAt: gps.locationCapturedAt
+  });
 }));
 
 test("reporters see current processing status while internal notes and private updates stay out of public feeds", async () => fixture(async (config) => {

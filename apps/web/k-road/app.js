@@ -145,7 +145,15 @@ __COMMON_UI__
         const updated = new Map(tracked.receipts.map(r => [r.id, r])), before = new Map(snapshot.map(r => [r.id, r]));
         storeReceipts(state.receipts.map(r => r === before.get(r.id) ? updated.get(r.id) ?? r : r));
         const trackedIds = new Set(tracked.updates.map(u => u.caseId));
+        const previous = new Map(state.updates.map(update => [update.caseId, update]));
+        const hasNewMessage = tracked.updates.some(update => {
+          const latest = update.timeline?.at(-1);
+          const known = previous.get(update.caseId);
+          const old = known?.timeline?.at(-1);
+          return latest && known && (old?.updatedAt !== latest.updatedAt || old?.message !== latest.message);
+        });
         state.updates = [...state.updates.filter(u => !trackedIds.has(u.caseId)), ...tracked.updates];
+        if (hasNewMessage && state.screen === 'my' && !document.hidden) showToast('담당자가 새 안내를 보냈어요.');
         state.unavailable = [...state.unavailable.filter(id => !ids.has(id)), ...tracked.unavailable];
       } catch (err) {
         if (epoch !== myTrackingEpoch || controller.signal.aborted) return;
@@ -1344,6 +1352,10 @@ __COMMON_UI__
     });
     window.addEventListener('beforeunload', (e) => { if (state.report.busy) e.preventDefault(); }); // 분석 중 떠나면 접수증을 못 받음
     window.addEventListener('focus', () => { if (state.loaded) refreshAll(); });
+    window.setInterval(() => {
+      if (!document.hidden && state.screen === 'my' && !state.refreshing && !state.myRefreshing
+        && state.receipts.some(receipt => receipt.receiptToken)) void refreshMyPage();
+    }, 30000);
     window.addEventListener('storage', (e) => {
       if (e.key === mobileReport.PHOTO_CONSENT_KEY || e.key === null) { state.report.consent = savedPhotoConsent(); if (!state.report.consent && reportCameraOpen) closeModal(); if (state.screen === 'report') renderReport(); }
       if (e.key === MY_KEY || e.key === null) { cancelMyTracking(); loadReceipts(); renderActiveScreen(true); void refreshMyPage(); }
