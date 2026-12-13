@@ -38,17 +38,18 @@ export async function checkSpringWorkflow(config, operation, fields, test = fals
       headers["X-Kroad-Connector"] = config.springWorkflowKey;
     }
     stage = "fetch";
-    const response = await fetch(endpoint, {
+    const response = await fetch(endpoint.href, {
       method: "POST",
       headers,
       body: JSON.stringify(fields),
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(4_000),
     });
     stage = `response_${response.status}`;
     if (response.status !== 200 || (await response.json()).approved !== true) throw unavailable();
   } catch (error) {
-    console.warn("spring_workflow_unavailable", { operation, stage, errorType: error?.name });
+    console.warn("spring_workflow_unavailable", { operation, stage, errorType: error?.name,
+      ...(stage === "fetch" && error instanceof TypeError ? { detail: error.message.slice(0, 200) } : {}) });
     throw unavailable();
   }
 }
