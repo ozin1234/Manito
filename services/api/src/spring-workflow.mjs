@@ -1,4 +1,3 @@
-import { sign } from "node:crypto";
 import { ApiError } from "./errors.mjs";
 
 export function springWorkflowConfig(env) {
@@ -17,6 +16,7 @@ export async function checkSpringWorkflow(config, operation, fields, test = fals
   if (mode === "off" || (mode === "test" && !test)) return;
   const unavailable = () => new ApiError(
     "SPRING_WORKFLOW_UNAVAILABLE", "처리 규칙을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.", 503);
+  let stage = "configuration";
   try {
     if (!["test", "required"].includes(mode) || (!config.springWorkflowSigningKey && (config.springWorkflowKey?.length ?? 0) < 24)) throw unavailable();
     const origin = new URL(config.springWorkflowOrigin);
@@ -26,12 +26,18 @@ export async function checkSpringWorkflow(config, operation, fields, test = fals
     const headers = { "Content-Type": "application/json" };
     if (config.springWorkflowSigningKey) {
       const time = Math.floor(Date.now() / 1_000);
-      const signature = sign("sha256", Buffer.from(`${endpoint.pathname}\n${time}`),
-        config.springWorkflowSigningKey).toString("base64url");
+      stage = "sign";
+      const pem = config.springWorkflowSigningKey.replace(/-----[^-]+-----|\s/g, "");
+      const key = await crypto.subtle.importKey("pkcs8", Buffer.from(pem, "base64"),
+        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+      const signed = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key,
+        new TextEncoder().encode(`${endpoint.pathname}\n${time}`));
+      const signature = Buffer.from(signed).toString("base64url");
       headers["X-Kroad-Signature"] = `${time}.${signature}`;
     } else {
       headers["X-Kroad-Connector"] = config.springWorkflowKey;
     }
+    stage = "fetch";
     const response = await fetch(endpoint, {
       method: "POST",
       headers,
@@ -39,8 +45,10 @@ export async function checkSpringWorkflow(config, operation, fields, test = fals
       redirect: "error",
       signal: AbortSignal.timeout(4_000),
     });
+    stage = `response_${response.status}`;
     if (response.status !== 200 || (await response.json()).approved !== true) throw unavailable();
-  } catch {
+  } catch (error) {
+    console.warn("spring_workflow_unavailable", { operation, stage, errorType: error?.name });
     throw unavailable();
   }
 }
