@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-ROAD · 민원 접수</title>
+<style>
+body{margin:0;background:#f3f6fb;color:#172746;font:16px/1.5 system-ui,sans-serif}main{max-width:800px;margin:auto;padding:24px}header{margin-bottom:24px}h1,h2,h3{margin:.15em 0 .55em}section,article{background:white;padding:20px;margin-bottom:16px;border:1px solid #d8e1ef;border-radius:14px}label{display:block;margin:10px 0}input,select,button{font:inherit;max-width:100%;box-sizing:border-box}input:not([type=checkbox]),select{padding:8px;border:1px solid #8598b7;border-radius:6px}button{background:#244bb1;color:white;border:0;border-radius:7px;padding:9px 14px;cursor:pointer}button:disabled{opacity:.55}output{display:block;margin-top:12px;overflow-wrap:anywhere;white-space:pre-wrap}img{display:block;max-width:100%;max-height:320px;margin:12px 0}.location{display:flex;gap:12px;flex-wrap:wrap}small{color:#435473}
+</style>
+<main>
+<header><small>지역 문제 해결 프로젝트</small><h1>K-ROAD</h1>현장 사진을 접수하고 처리 소식을 확인하세요.</header>
+<section><h2>사진 제보</h2>
+<form id="submit-report">
+<label>제목 <input name="title" required maxlength="120"></label>
+<label>분야 <select name="category"><option value="ROAD">도로</option><option value="LIFE">생활불편</option><option value="SAFETY">안전재난</option></select></label>
+<label>현장 사진 <input name="photo" type="file" accept="image/jpeg,image/png" required></label>
+<div class="location"><label>위도 <input name="lat" type="number" step="any" min="-90" max="90"></label><label>경도 <input name="lon" type="number" step="any" min="-180" max="180"></label></div>
+<small>위치를 모르면 비워 두세요. 위치 확인 필요 상태로 접수됩니다.</small>
+<label><input name="consent" type="checkbox" value="true" required> 사진을 K-ROAD 관리자에게 전달하는 데 동의합니다.</label>
+<button>접수하기</button><output id="submit-result" aria-live="polite"></output>
+</form></section>
+<section><h2>내 민원</h2><form id="track"><label>접수증 <input name="receipt" required></label><button>처리 상태 조회</button></form><output id="track-result" aria-live="polite"></output></section>
+<section><h2>관리자 접수함</h2><form id="inbox"><label>관리자 키 <input name="key" type="password" required></label><button>접수함 조회</button></form><output id="admin-result" aria-live="polite"></output><div id="report-list"></div></section>
+</main>
+<script src="/intake.js" defer></script>
+</html>

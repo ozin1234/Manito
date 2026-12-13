@@ -53,3 +53,7 @@ Node.js 24 이상에서 `node --run setup` 후 `node --run dev`를 실행합니�
 우왓 진입 버튼은 오른쪽 아래 고정 버튼 하나만 표시합니다. 상단·지도·안내 카드의 중복 버튼은 제거했습니다. 하단 안내는 사진을 올릴 위치를 짧게 알려 주며 최초 표시 후 사라집니다. 제보 작성은 우왓의 사진 분석·동의 절차로만 진행합니다.
 
 동네 지도는 장소가 확인된 공개 민원을 느낌표로 표시합니다. 접수증은 이 브라우저에 보관하므로 다른 기기 동기화는 지원하지 않습니다. 최신 접수 계약과 검증 범위는 [사진 제보 직접 접수](docs/DIRECT_ADMIN_INTAKE.md), 내 제보 핀과 위치 보완은 [위치·지도 구현](docs/PRIVATE_REPORT_MAP_20261125.md), 공개 지도 위치 근거는 [동네 지도](docs/NEIGHBORHOOD_AND_MY_REPORTS.md)에 기록했습니다.
+
+## 개인과제 Spring 실행본
+
+[Spring 접수 모듈 실행·시연 안내](services/spring-intake/README.md)
