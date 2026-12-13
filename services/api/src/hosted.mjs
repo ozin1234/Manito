@@ -36,6 +36,8 @@ export async function hostedRequest(request, env) {
       uwatModel: env.UWAT_MODEL || DEFAULT_UWAT_MODEL,
       photoMlMode: env.KROAD_PHOTO_ML_MODE, photoMlUrl: env.KROAD_PHOTO_ML_URL,
       photoMlToken: env.KROAD_PHOTO_ML_TOKEN, photoMlTimeoutMs: env.KROAD_PHOTO_ML_TIMEOUT_MS,
+      additionalAdminUsername: env.KROAD_ADDITIONAL_ADMIN_USERNAME,
+      additionalAdminPasswordHash: env.KROAD_ADDITIONAL_ADMIN_PASSWORD_HASH,
       secondaryAdminUsername: env.KROAD_SECONDARY_ADMIN_USERNAME, secondaryAdminPasswordHash: env.KROAD_SECONDARY_ADMIN_PASSWORD_HASH,
       adminUsername: env.KROAD_ADMIN_USERNAME, adminPasswordHash: env.KROAD_ADMIN_PASSWORD_HASH, adminSessionSecret: env.KROAD_ADMIN_SESSION_SECRET,
       publicOrigin: env.KROAD_PUBLIC_ORIGIN, testKey: env.KROAD_TEST_KEY,

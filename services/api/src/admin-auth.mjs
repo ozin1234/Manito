@@ -18,6 +18,7 @@ export function adminConfigured(config) {
 }
 function accountHash(username, config) {
   if (typeof username !== "string") return null;
+  if (validUsername(config.additionalAdminUsername) && validHash(config.additionalAdminPasswordHash) && equal(username, config.additionalAdminUsername)) return config.additionalAdminPasswordHash;
   if (equal(username, config.adminUsername)) return config.adminPasswordHash;
   if (validUsername(config.secondaryAdminUsername) && validHash(config.secondaryAdminPasswordHash) && equal(username, config.secondaryAdminUsername)) return config.secondaryAdminPasswordHash;
   return null;
