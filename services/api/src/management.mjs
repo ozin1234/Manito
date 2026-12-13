@@ -1,3 +1,4 @@
+import { checkSpringWorkflow } from "./spring-workflow.mjs";
 import { mkdir, readFile, readdir, rename, unlink, writeFile } from "./storage.mjs";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
@@ -95,6 +96,9 @@ export async function updateCase(config, id, body, actor) {
     }
     if (previous.history.length >= 500) fail("CASE_HISTORY_LIMIT", "이력 보관 한도에 도달했습니다. 관리자가 보관 정책을 확인해 주세요.", 409);
     const record = { caseId: id, revision: previous.revision + 1, status: body.status, department, assignee, updatedAt: now, publicUpdate, history: [...previous.history, { id: messageId ?? randomUUID(), ...(messageId ? { publicKind: body.publicKind } : {}), actor: actor.user, at: now, from: previous.status, to: body.status, department, assignee, note, published: body.publish, ...(body.publish ? { publicMessage: publicUpdate.message } : {}) }] };
+    await checkSpringWorkflow(config, "transition", {
+      current: previous.status, requested: body.status, departmentProvided: Boolean(department),
+    }, current.test === true);
     await mkdir(folder(config), { recursive: true, mode: 0o700 });
     const temporary = path.join(folder(config), `${id}.${randomUUID()}.tmp`);
     await writeFile(temporary, JSON.stringify(record), { flag: "wx", mode: 0o600 });

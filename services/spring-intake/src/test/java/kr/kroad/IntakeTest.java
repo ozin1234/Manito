@@ -68,6 +68,17 @@ class IntakeTest {
     }
 
     @Test
+    void hostedWorkflowPreservesExistingTransitions() {
+        var workflow = new HostedWorkflow();
+        assertTrue(workflow.allowsIntake("road", "danger", "pending"));
+        assertFalse(workflow.allowsIntake("other", "danger", "pending"));
+        assertTrue(workflow.allowsTransition("closed", "reviewing", false));
+        assertTrue(workflow.allowsTransition("in_progress", "resolved", true));
+        assertFalse(workflow.allowsTransition("in_progress", "resolved", false));
+        assertFalse(workflow.allowsTransition("unassigned", "resolved", true));
+    }
+
+    @Test
     void databaseRejectsOrphanRows() {
         UUID missing = UUID.randomUUID();
         assertThrows(DataIntegrityViolationException.class,

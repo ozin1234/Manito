@@ -1,8 +1,10 @@
+import { springWorkflowConfig } from "./spring-workflow.mjs";
 import { createServer } from "node:http";
 import { handle } from "./api.mjs";
 import { DEFAULT_UWAT_MODEL } from "./assistant.mjs";
 
 const config = {
+  ...springWorkflowConfig(process.env),
   key: process.env.KROAD_API_KEY,
   publicOrigin: process.env.KROAD_PUBLIC_ORIGIN,
   reportsDir: process.env.KROAD_REPORTS_DIR ?? "/app/data/reports",

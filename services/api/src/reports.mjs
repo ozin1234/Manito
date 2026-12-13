@@ -1,3 +1,4 @@
+import { checkSpringWorkflow } from "./spring-workflow.mjs";
 import { randomUUID, createHash, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, readdir, rename, writeFile } from "./storage.mjs";
 import path from "node:path";
@@ -85,6 +86,9 @@ export async function createReport(body, config, approvedAssistant = null) {
       return reportView(existing);
     } catch (error) { if (error.code !== "ENOENT") throw error; }
   }
+  if (privateSubmission) await checkSpringWorkflow(config, "intake", {
+    topic, risk: body.category, location: missingLocation ? "pending" : "provided",
+  }, approvedAssistant.test === true);
   if (photo) {
     try { await writeFile(files.photo, photo.bytes, { flag: "wx", mode: 0o600 }); }
     catch (error) {

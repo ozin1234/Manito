@@ -28,7 +28,8 @@ class HostedAccessFilter extends OncePerRequestFilter {
             return;
         }
         String supplied = request.getHeader("X-Kroad-Connector");
-        if (key.length > 0 && (supplied == null ||
+        boolean internal = request.getRequestURI().startsWith("/internal/");
+        if ((internal || key.length > 0) && (key.length == 0 || supplied == null ||
                 !MessageDigest.isEqual(key, supplied.getBytes(StandardCharsets.UTF_8)))) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;

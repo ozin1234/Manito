@@ -45,8 +45,15 @@ test("a clear photo goes straight to a private admin inbox, including when locat
   assert.ok(stored.receiptHash); assert.ok(!("receiptToken" in stored));
 }));
 
-test("an owned receipt sees published progress history without private notes or staff identity", async () => fixture(async (config) => {
-  globalThis.fetch = async () => provider(ready());
+test("Spring-approved intake and progress keep the same private receipt and history", async () => fixture(async (config) => {
+  Object.assign(config, { springWorkflowMode: "required", springWorkflowOrigin: "https://spring.test", springWorkflowKey: key });
+  const workflow = [];
+  globalThis.fetch = async (url, options) => {
+    if (new URL(url).origin !== "https://spring.test") return provider(ready());
+    assert.equal(options.headers["X-Kroad-Connector"], key);
+    workflow.push([new URL(url).pathname, JSON.parse(options.body)]);
+    return Response.json({ approved: true });
+  };
   const submitted = await (await call(config, "assistant/chat", input())).json(), report = submitted.report;
   const session = await admin(config), endpoint = `admin/cases/${report.id}`;
   let revision = 0;
@@ -57,6 +64,11 @@ test("an owned receipt sees published progress history without private notes or 
   const result = await (await call(config, "reports/tracking", { receipts: [{ id: report.id, receiptToken: report.receiptToken }] })).json();
   const progress = result.reports[0].progress;
   assert.equal(progress.status, "closed");
+  assert.deepEqual(workflow.map(([pathname]) => pathname), [
+    "/internal/workflow/intake", ...Array(5).fill("/internal/workflow/transition"),
+  ]);
+  assert.deepEqual(workflow[0][1], { topic: "road", risk: "danger", location: "pending" });
+  assert.deepEqual(workflow[3][1], { current: "assigned", requested: "in_progress", departmentProvided: true });
   assert.deepEqual(progress.timeline.map((item) => item.status), ["assigned", "in_progress", "resolved"]);
   assert.deepEqual(Object.keys(progress.timeline[0]).sort(), ["department", "message", "status", "updatedAt"]);
   assert.ok(!JSON.stringify(result).includes("PRIVATE-STAFF")); assert.ok(!JSON.stringify(result).includes("PRIVATE-INTERNAL-NOTE"));

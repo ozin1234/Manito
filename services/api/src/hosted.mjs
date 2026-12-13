@@ -1,3 +1,4 @@
+import { springWorkflowConfig } from "./spring-workflow.mjs";
 import { randomUUID } from "node:crypto";
 import { handle } from "./api.mjs";
 import { cloudStorage } from "./cloud-storage.mjs";
@@ -30,6 +31,7 @@ export async function hostedRequest(request, env) {
     }
     const headers = new Headers(request.headers); headers.set("Authorization", `Bearer ${env.KROAD_API_KEY}`);
     return await withStorage(cloudStorage(env.DB, env.BUCKET, lease), () => handle(new Request(request, { headers }), {
+      ...springWorkflowConfig(env),
       key: env.KROAD_API_KEY, reportsDir: "/kroad", geminiApiKey: env.GEMINI_API_KEY,
       uwatModel: env.UWAT_MODEL || DEFAULT_UWAT_MODEL,
       photoMlMode: env.KROAD_PHOTO_ML_MODE, photoMlUrl: env.KROAD_PHOTO_ML_URL,
