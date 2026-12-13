@@ -1,3 +1,4 @@
+import { sign } from "node:crypto";
 import { ApiError } from "./errors.mjs";
 
 export function springWorkflowConfig(env) {
@@ -5,6 +6,7 @@ export function springWorkflowConfig(env) {
     springWorkflowMode: env.KROAD_SPRING_WORKFLOW_MODE,
     springWorkflowOrigin: env.KROAD_SPRING_WORKFLOW_ORIGIN,
     springWorkflowKey: env.KROAD_SPRING_WORKFLOW_KEY,
+    springWorkflowSigningKey: env.KROAD_SPRING_WORKFLOW_SIGNING_KEY,
   };
 }
 
@@ -16,14 +18,23 @@ export async function checkSpringWorkflow(config, operation, fields, test = fals
   const unavailable = () => new ApiError(
     "SPRING_WORKFLOW_UNAVAILABLE", "처리 규칙을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.", 503);
   try {
-    if (!["test", "required"].includes(mode) || config.springWorkflowKey?.length < 24 ||
-        !config.springWorkflowKey) throw unavailable();
+    if (!["test", "required"].includes(mode) || (!config.springWorkflowSigningKey && (config.springWorkflowKey?.length ?? 0) < 24)) throw unavailable();
     const origin = new URL(config.springWorkflowOrigin);
     if (origin.protocol !== "https:" || origin.username || origin.password ||
         origin.pathname !== "/" || origin.search || origin.hash) throw unavailable();
-    const response = await fetch(new URL(`/internal/workflow/${operation}`, origin), {
+    const endpoint = new URL(`/internal/workflow/${operation}`, origin);
+    const headers = { "Content-Type": "application/json" };
+    if (config.springWorkflowSigningKey) {
+      const time = Math.floor(Date.now() / 1_000);
+      const signature = sign("sha256", Buffer.from(`${endpoint.pathname}\n${time}`),
+        config.springWorkflowSigningKey).toString("base64url");
+      headers["X-Kroad-Signature"] = `${time}.${signature}`;
+    } else {
+      headers["X-Kroad-Connector"] = config.springWorkflowKey;
+    }
+    const response = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Kroad-Connector": config.springWorkflowKey },
+      headers,
       body: JSON.stringify(fields),
       redirect: "error",
       signal: AbortSignal.timeout(4_000),
