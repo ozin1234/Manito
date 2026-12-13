@@ -27,7 +27,7 @@ const prefKey=()=>`kroad-ops-device-v3:${demo?'sample':session?.user||'guest'}`;
 const unread=()=>results.alerts.filter(a=>!ack.has(a.id));
 function message(text){const t=$('#toast');t.textContent=text;t.classList.add('shown');clearTimeout(message.timer);message.timer=setTimeout(()=>t.classList.remove('shown'),4200);}
 async function api(route,method='GET',payload){
- const res=await fetch('/api/admin/'+route,{method,cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(18000),headers:payload===undefined?{}:{'Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload)});
+ const res=await fetch('/api/admin/'+route,{method,cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(method==='PATCH'&&route.startsWith('cases/')?95000:18000),headers:payload===undefined?{}:{'Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload)});
  let obj={};try{obj=await res.json();}catch{}
  if(!res.ok){const err=new Error(obj.error?.message||'관리 서버에 연결할 수 없습니다.');err.code=obj.error?.code;err.status=res.status;if(res.status===401&&route!=='login'){signedOut();}throw err;}return obj;
 }

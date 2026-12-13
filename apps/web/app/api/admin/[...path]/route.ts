@@ -10,7 +10,7 @@ async function engine(path: string, request: Request, body?: string) {
   if (cloud) return cloud(new Request(new URL(path, request.url), { method: request.method, headers: { "Content-Type": "application/json", "X-KROAD-Admin-Session": sessionToken(request) }, ...(body === undefined ? {} : { body }) }));
   const base = process.env.KROAD_API_URL, key = process.env.KROAD_API_KEY;
   if (!base || !key) throw new Error("ENGINE_NOT_CONFIGURED");
-  return fetch(new URL(path, base), { method: request.method, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-KROAD-Admin-Session": sessionToken(request) }, ...(body === undefined ? {} : { body }), cache: "no-store", signal: AbortSignal.timeout(12_000) });
+  return fetch(new URL(path, base), { method: request.method, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-KROAD-Admin-Session": sessionToken(request) }, ...(body === undefined ? {} : { body }), cache: "no-store", signal: AbortSignal.timeout(request.method === "PATCH" && path.startsWith("/v1/admin/cases/") ? 90_000 : 12_000) });
 }
 function clear(response: NextResponse) { response.cookies.set(COOKIE, "", { httpOnly: true, sameSite: "strict", path: "/api/admin", maxAge: 0 }); return response; }
 async function handler(request: Request, context: { params: Promise<{ path: string[] }> }) {
