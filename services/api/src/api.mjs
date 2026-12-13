@@ -55,6 +55,15 @@ export async function handle(request, config) {
       if (caseMatch && request.method === "GET") return json({ case: await getCase(config, caseMatch[1]) });
       if (caseMatch && request.method === "PATCH") return json({ case: await updateCase(config, caseMatch[1], await bodyJson(request), actor) });
     }
+    const testCase = /^\/v1\/test\/cases\/([0-9a-f-]{36})$/.exec(url.pathname);
+    if (testCase && ["GET", "PATCH"].includes(request.method)) {
+      if (!testRun(request, config.testKey)) return problem("INVALID_TEST_KEY", "테스트 키를 확인해 주세요.", 403);
+      const testRecord = await getCase(config, testCase[1]);
+      if (testRecord.test !== true) return problem("CASE_NOT_FOUND", "시험 제보를 찾지 못했습니다.", 404);
+      if (request.method === "GET") return json({ case: testRecord });
+      return json({ case: await updateCase(config, testCase[1], await bodyJson(request), { user: "kroad-test" }) });
+    }
+
     if (url.pathname === "/v1/case-progress" && request.method === "GET") return json({ updates: await publicProgress(config), officialSubmissionConnected: false });
 
     if (url.pathname === "/v1/assistant/status" && request.method === "GET") return json({ ...assistantStatus(config), ...(request.headers.has("x-kroad-test-key") ? { testRun: testRun(request, config.testKey) } : {}) });
