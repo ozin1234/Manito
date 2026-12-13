@@ -17,8 +17,9 @@ export async function checkSpringWorkflow(config, operation, fields, test = fals
   const unavailable = () => new ApiError(
     "SPRING_WORKFLOW_UNAVAILABLE", "처리 규칙을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.", 503);
   let stage = "configuration";
+  let decision;
   try {
-    if (!["test", "required"].includes(mode) || (!config.springWorkflowSigningKey && (config.springWorkflowKey?.length ?? 0) < 24)) throw unavailable();
+    if (!["test", "active", "required"].includes(mode) || (!config.springWorkflowSigningKey && (config.springWorkflowKey?.length ?? 0) < 24)) throw unavailable();
     const origin = new URL(config.springWorkflowOrigin);
     if (origin.protocol !== "https:" || origin.username || origin.password ||
         origin.pathname !== "/" || origin.search || origin.hash) throw unavailable();
@@ -46,10 +47,15 @@ export async function checkSpringWorkflow(config, operation, fields, test = fals
       signal: AbortSignal.timeout(4_000),
     });
     stage = `response_${response.status}`;
-    if (response.status !== 200 || (await response.json()).approved !== true) throw unavailable();
+    if (response.status !== 200) throw unavailable();
+    decision = (await response.json()).approved;
+    if (typeof decision !== "boolean") throw unavailable();
   } catch (error) {
     console.warn("spring_workflow_unavailable", { operation, stage, errorType: error?.name,
       ...(stage === "fetch" && error instanceof TypeError ? { detail: error.message.slice(0, 200) } : {}) });
+    if (mode === "active") return;
     throw unavailable();
   }
+  if (!decision) throw new ApiError("SPRING_WORKFLOW_REJECTED", "처리 규칙에 맞지 않아 접수 또는 변경을 완료하지 못했습니다.", 409);
+  console.info("spring_workflow_approved", { operation, test });
 }
