@@ -45,6 +45,24 @@ test("a clear photo goes straight to a private admin inbox, including when locat
   assert.ok(stored.receiptHash); assert.ok(!("receiptToken" in stored));
 }));
 
+test("observable safety damage arrives in the same private admin inbox", async () => fixture(async (config) => {
+  globalThis.fetch = async () => provider(ready({
+    suggestedTopic: "safety",
+    issueType: "safety_facility",
+    title: "안전 시설 파손",
+    summary: "시설물의 눈에 보이는 파손을 확인했습니다.",
+    description: "사진에서 안전 시설물에 큰 균열이 보입니다.",
+  }));
+  const result = await (await call(config, "assistant/chat", input({ topic: "auto" }))).json();
+  assert.equal(result.phase, "submitted");
+  const cases = (await (await call(config, "admin/cases", undefined, await admin(config))).json()).cases;
+  const row = cases.find(({ id }) => id === result.report.id);
+  assert.equal(row.topic, "safety");
+  assert.equal(row.issueType, "safety_facility");
+  assert.equal(row.submission.destination, "kroad_admin");
+  assert.equal(row.visibility, "private");
+}));
+
 test("Spring-approved intake and progress keep the same private receipt and history", async () => fixture(async (config) => {
   Object.assign(config, { springWorkflowMode: "required", springWorkflowOrigin: "https://spring.test", springWorkflowKey: key });
   const workflow = [];

@@ -5,7 +5,7 @@ import {showCaseDialog} from './case-detail.mjs';
 import {regionOverview,regionsPage} from './regions.mjs';
 const stateNames={unassigned:'미배정',reviewing:'검토 중',assigned:'담당 배정',in_progress:'처리 중',resolved:'조치 기록',closed:'관리 종료'};
 
-let raw=[],session=null,view='comms',results=null,focusZone=null,regionTab='accidents',activeFilter='all',textQuery='',alertFilter='active',related=null,ack=new Set(),notified=new Set(),lastUpdate=null,fetchSerial=0,fetchBusy=false;
+let raw=[],session=null,view='cases',results=null,focusZone=null,regionTab='accidents',activeFilter='all',textQuery='',alertFilter='active',related=null,ack=new Set(),notified=new Set(),lastUpdate=null,fetchSerial=0,fetchBusy=false;
 const demo=false;
 const now=()=>new Date();
 const $=q=>document.querySelector(q);
@@ -31,7 +31,7 @@ async function api(route,method='GET',payload){
  let obj={};try{obj=await res.json();}catch{}
  if(!res.ok){const err=new Error(obj.error?.message||'관리 서버에 연결할 수 없습니다.');err.code=obj.error?.code;err.status=res.status;if(res.status===401&&route!=='login'){signedOut();}throw err;}return obj;
 }
-function signedOut(){desk.reset();view='comms';session=null;raw=[];results=null;ack.clear();notified.clear();fetchSerial++;document.querySelectorAll('dialog').forEach(d=>d.close());$('#frame').hidden=true;$('#login').hidden=false;$('#content').replaceChildren();$('#topActions').replaceChildren();$('#nav').replaceChildren();}
+function signedOut(){desk.reset();view='cases';session=null;raw=[];results=null;ack.clear();notified.clear();fetchSerial++;document.querySelectorAll('dialog').forEach(d=>d.close());$('#frame').hidden=true;$('#login').hidden=false;$('#content').replaceChildren();$('#topActions').replaceChildren();$('#nav').replaceChildren();}
 function analyze(){results=analyzeCases(raw,now(),findAccidentZone);}
 function eligible(row){return row.origin==='community'&&row.visibility==='private'&&!row.test&&row.submission?.destination==='kroad_admin';}
 function checkArrivals(first){
@@ -87,7 +87,7 @@ function heading(sub,buttons=''){return `<div class="page-head"><div><h1>${title
 function btn(label,attrs='',ico=''){return `<button class="button" ${attrs}>${ico?ic(ico,16):''}${label}</button>`;}
 function navItem(key,ico,count,alert=false){return `<button class="navitem ${view===key?'current':''}" data-view="${key}" ${view===key?'aria-current="page"':''}>${ic(ico,19)}<span>${titles[key]}</span>${count?`<small class="${alert?'nav-alert':''}">${count}</small>`:''}</button>`;}
 function side(){
- const n=unread().length;$('#nav').innerHTML=`<div class="nav-group"><span class="nav-label">시민 응대</span>${navItem('comms','messages-square',desk.counts().needs)}</div><div class="nav-group ci-nav-ops"><span class="nav-label">현장 관리</span>${navItem('overview','layout-dashboard')}${navItem('queue','list-ordered',results.stats.open)}${navItem('cases','inbox')}${navItem('regions','map-pinned')}${navItem('alerts','bell',n,true)}</div><div class="nav-group nav-help"><span class="nav-label">관리</span>${navItem('rules','sliders-horizontal')}${!demo?'<a class="navitem" href="/admin/records">'+ic('archive',19)+'기존 자료 관리</a>':''}</div>`;
+ const n=unread().length;$('#nav').innerHTML=`<div class="nav-group"><span class="nav-label">시민 응대</span>${navItem('comms','messages-square',desk.counts().needs)}</div><div class="nav-group ci-nav-ops"><span class="nav-label">현장 관리</span>${navItem('overview','layout-dashboard')}${navItem('queue','list-ordered',results.stats.open)}${navItem('cases','inbox',raw.length)}${navItem('regions','map-pinned')}${navItem('alerts','bell',n,true)}</div><div class="nav-group nav-help"><span class="nav-label">관리</span>${navItem('rules','sliders-horizontal')}${!demo?'<a class="navitem" href="/admin/records">'+ic('archive',19)+'기존 자료 관리</a>':''}</div>`;
  $('#who').textContent=demo?'예시 관리자':session?.user||'기관 관리자';$('#mode').textContent=demo?'샘플 업무 공간':'기관 관리자 계정';
  $('#breadcrumb').textContent=titles[view];$('#topActions').innerHTML=`<span class="mode-tag">${ic(demo?'flask-conical':'shield-check',14)}${demo?'예시 민원':'인증된 관리자'}</span><button class="bell-control" data-view="alerts" aria-label="운영 알림 ${n}건">${ic('bell',20)}${n?'<i></i>':''}</button>${!demo?btn('로그아웃','data-action="logout"'):''}`;
 }
@@ -131,7 +131,7 @@ function drawRows(){
  if(view==='queue'){const list=results.queue.filter(c=>matches(c.row)&&(activeFilter==='all'||activeFilter==='high'&&c.priority==='high'||activeFilter==='related'&&related?.includes(c.id)||c.reasons.some(r=>r.code===activeFilter)));$('#row-list').innerHTML=priorityRows(list)+`<div class="count-foot">총 ${list.length}건</div>`;}
  if(view==='cases'){const list=raw.filter(r=>matches(r)&&(activeFilter==='all'||activeFilter==='related'&&related?.includes(r.id)||r.management.status===activeFilter)).sort((a,b)=>Date.parse(b.receivedAt||b.postedAt)-Date.parse(a.receivedAt||a.postedAt));$('#row-list').innerHTML=list.length?`<div class="case-list">${list.map(r=>`<button data-case="${safe(r.id)}" class="case-row">${photo(r)}<span class="row-title"><b>${safe(r.title)}</b><small>${safe(r.submission.reference)} · ${safe(r.region||'위치 확인 필요')} · ${shortDate(r.receivedAt||r.postedAt)}</small></span>${badge(r.management.status)}</button>`).join('')}</div><div class="count-foot">총 ${list.length}건</div>`:'<div class="empty">조건에 맞는 민원이 없습니다.</div>';}
 }
-function allCases(){return heading('접수일 순으로 제보를 찾고 완료된 민원의 처리 이력까지 확인하세요.')+`<section class="panel"><div class="filters">${[['all','전체'],...Object.entries(stateNames),...(related?[['related','연관 민원']]:[])].map(([v,t])=>`<button data-filter="${v}" class="pill ${activeFilter===v?'selected':''}">${t}</button>`).join('')}</div>${searchBox()}<div id="row-list"></div></section>`;}
+function allCases(){return heading('접수일 순으로 제보를 찾고 완료된 민원의 처리 이력까지 확인하세요.',btn('접수함 새로고침','data-action="refresh"'))+`<section class="panel"><div class="filters">${[['all','전체'],...Object.entries(stateNames),...(related?[['related','연관 민원']]:[])].map(([v,t])=>`<button data-filter="${v}" class="pill ${activeFilter===v?'selected':''}">${t}</button>`).join('')}</div>${searchBox()}<div id="row-list"></div></section>`;}
 function alarms(){
  const onDevice=read(prefKey(),false)&&'Notification' in window&&Notification.permission==='granted';
  const controls=btn(onDevice?'기기 알림 끄기':'기기 알림 켜기','data-action="notify"','bell-ring');
@@ -174,6 +174,6 @@ async function init(){
 }
 window.addEventListener('focus',()=>{if(!demo&&session&&!fetchBusy)refresh({quiet:true});});
 window.addEventListener('storage',e=>{if(!demo&&!session)return;if(e.key===readKey()){ack=new Set(read(readKey(),[]));render();}});
-setInterval(()=>{if(!demo&&session&&!fetchBusy)refresh({quiet:true});},60000);
+setInterval(()=>{if(!demo&&session&&!fetchBusy)refresh({quiet:true});},15000);
 const desk=createInbox({ic,esc:safe,getRows:()=>raw,demo,render,notify:message,refresh,openCase,saveMessage:saveThread,saveNote:saveManagement,formatDate:dateString,stateNames});
 init();
